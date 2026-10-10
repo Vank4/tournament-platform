@@ -1,0 +1,7 @@
+{
+  "name": "@tournament/api-contracts",
+  "version": "0.0.0-bootstrap",
+  "private": true,
+  "description": "Generated TypeScript API contracts; source is docs/api/openapi.yaml"
+}
+

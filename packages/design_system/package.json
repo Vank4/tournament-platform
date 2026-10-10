@@ -1,0 +1,10 @@
+{
+  "name": "@tournament/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./tokens.css": "./web/tokens.css",
+    "./tailwind-theme": "./web/tailwind.theme.js"
+  }
+}
+

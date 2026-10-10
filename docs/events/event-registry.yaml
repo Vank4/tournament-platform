@@ -1,0 +1,26 @@
+registry_version: 1
+status: bootstrap
+description: Authoritative event registry. Events are added through approved contract changes.
+envelope:
+  required:
+    - event_id
+    - event_type
+    - event_version
+    - aggregate_type
+    - aggregate_id
+    - aggregate_version
+    - occurred_at
+    - correlation_id
+    - data
+  properties:
+    event_id: uuid
+    event_type: string
+    event_version: integer
+    aggregate_type: string
+    aggregate_id: uuid
+    aggregate_version: integer
+    occurred_at: ISO-8601
+    correlation_id: uuid
+    data: object
+events: []
+

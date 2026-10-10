@@ -1,0 +1,95 @@
+/**
+ * ESPORTS DESIGN TOKENS (CSS Variables)
+ * Dành cho Operator Web, Admin Web và các trang Web trong hệ thống.
+ */
+
+:root {
+  /* Surfaces & Backgrounds (Z-Elevation) */
+  --surface-z0: #0b0e14;
+  --surface-z1: #121721;
+  --surface-z2: #1c2333;
+  --surface-border: #263045;
+  --surface-border-active: #38bdf8;
+
+  /* Brand & Accents */
+  --primary-cyan: #00f2fe;
+  --secondary-violet: #8b5cf6;
+
+  /* State Machine Semantic Tokens */
+  --state-open: #6366f1;        /* FORMATION_OPEN */
+  --state-warning: #f59e0b;     /* CONSOLIDATION / Grace period */
+  --state-success: #10b981;     /* READY / CHECKED_IN */
+  --state-live: #06b6d4;        /* PLAYING */
+  --state-provisional: #a855f7; /* PROVISIONAL (Dispute window) */
+  --state-danger: #ef4444;      /* DISPUTED / ACTION_REQUIRED / DQ */
+  --gold-winner: #fbbf24;       /* FINAL / COMPLETED */
+
+  /* Text Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-disabled: #475569;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Space Grotesk', monospace;
+
+  /* Spacing Grid (4px / 8px) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+body {
+  background-color: var(--surface-z0);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Monospace Utilities để chống Layout Shift */
+.font-mono-timer {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--primary-cyan);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+}
+
+.font-mono-currency {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--gold-winner);
+}
+
+/* Card Style Cơ Bản */
+.esports-card {
+  background-color: var(--surface-z1);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.esports-card:hover {
+  border-color: var(--surface-border-active);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+}

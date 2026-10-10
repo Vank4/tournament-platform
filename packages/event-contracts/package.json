@@ -1,0 +1,7 @@
+{
+  "name": "@tournament/event-contracts",
+  "version": "0.0.0-bootstrap",
+  "private": true,
+  "description": "Generated event contracts; source is docs/events/event-registry.yaml"
+}
+

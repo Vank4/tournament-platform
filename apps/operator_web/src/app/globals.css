@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+* { box-sizing: border-box; }
+
+.shell { min-height: 100vh; padding: 32px; background: radial-gradient(circle at 80% 0%, rgba(0, 242, 254, 0.08), transparent 34%), var(--surface-z0); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1180px; margin: 0 auto 32px; }
+.eyebrow { color: var(--primary-cyan); font: 700 12px/1 var(--font-mono); letter-spacing: 0.18em; }
+h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 48px); letter-spacing: -0.04em; }
+.status { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--surface-border); border-radius: var(--radius-full); color: var(--text-secondary); font: 700 12px/1 var(--font-mono); }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--state-success); box-shadow: 0 0 14px rgba(16, 185, 129, 0.7); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1180px; margin: 0 auto; }
+.service-card { min-height: 150px; padding: 20px; background: linear-gradient(150deg, rgba(28, 35, 51, 0.92), var(--surface-z1)); border: 1px solid var(--surface-border); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; }
+.service-card span { color: var(--text-muted); font: 700 12px/1 var(--font-mono); letter-spacing: 0.14em; }
+.service-card strong { font-size: 18px; }
+.notice { display: flex; align-items: center; gap: 20px; max-width: 1180px; margin: 20px auto 0; padding: 24px; border: 1px solid var(--surface-border); border-radius: var(--radius-lg); background: var(--surface-z1); }
+.notice-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(0, 242, 254, 0.1); color: var(--primary-cyan); font: 700 14px var(--font-mono); }
+.notice h2 { margin: 0 0 6px; font-size: 17px; }.notice p { margin: 0; color: var(--text-secondary); }
+@media (max-width: 760px) { .shell { padding: 20px; } .grid { grid-template-columns: 1fr; } .topbar { align-items: flex-start; } }
+
