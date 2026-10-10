@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
+  <title id="title">Tournament Platform — Community Tournament Operating System</title>
+  <desc id="desc">Dark esports banner with cyan and violet accents, a tournament bracket and a trophy.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b0e14"/><stop offset="1" stop-color="#17152d"/></linearGradient>
+    <linearGradient id="accent"><stop stop-color="#00f2fe"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#8b5cf6" stop-opacity=".25"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity=".06"/></pattern>
+  </defs>
+  <rect width="1280" height="400" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="400" rx="20" fill="url(#grid)"/>
+  <ellipse cx="1050" cy="190" rx="340" ry="270" fill="url(#halo)"/>
+  <path d="M0 398H1280" stroke="url(#accent)" stroke-width="4"/>
+  <path d="M60 55H96" stroke="#00f2fe" stroke-width="3"/>
+  <text x="108" y="60" fill="#00f2fe" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="4">BUILT FOR THE COMMUNITY</text>
+  <text x="60" y="142" fill="#f8fafc" font-family="Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="-2">TOURNAMENT</text>
+  <text x="60" y="208" fill="#f8fafc" font-family="Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="-2">PLATFORM<tspan fill="#00f2fe">.</tspan></text>
+  <text x="63" y="251" fill="#94a3b8" font-family="Arial,sans-serif" font-size="18">Community Tournament Operating System</text>
+  <text x="63" y="286" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">FORM YOUR TEAM. PLAY YOUR MATCH. EARN YOUR GLORY.</text>
+  <rect x="60" y="322" width="145" height="30" rx="15" fill="#00f2fe" fill-opacity=".08" stroke="#00f2fe" stroke-opacity=".35"/>
+  <text x="132" y="342" text-anchor="middle" fill="#00f2fe" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1">16 TEAMS · 5V5</text>
+  <text x="225" y="342" fill="#64748b" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">PLAYER / CAPTAIN / OPERATOR / ADMIN</text>
+  <g fill="none" stroke="#8b5cf6" stroke-opacity=".5" stroke-width="2">
+    <path d="M845 100H892V145H948M845 190H892V145M845 255H892V300H948M845 345H892V300M948 145H985V222H1030M948 300H985V222"/>
+  </g>
+  <g fill="#1c2333" stroke="#263045"><rect x="770" y="83" width="75" height="34" rx="7"/><rect x="770" y="173" width="75" height="34" rx="7"/><rect x="770" y="238" width="75" height="34" rx="7"/><rect x="770" y="328" width="75" height="34" rx="7"/></g>
+  <g stroke="#00f2fe" stroke-width="3" stroke-linecap="round"><path d="M783 100H828M783 190H815M783 255H828M783 345H815"/></g>
+  <circle cx="1110" cy="222" r="78" fill="#121721" stroke="url(#accent)" stroke-width="2"/>
+  <circle cx="1110" cy="222" r="65" fill="none" stroke="#263045" stroke-dasharray="3 8"/>
+  <g fill="none" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M1088 192H1132V218C1132 233 1122 244 1110 244S1088 233 1088 218ZM1088 200H1075V210C1075 223 1081 230 1092 231M1132 200H1145V210C1145 223 1139 230 1128 231M1110 244V263M1095 269H1125M1101 263H1119"/>
+  </g>
+  <text x="1110" y="328" text-anchor="middle" fill="#94a3b8" font-family="Arial,sans-serif" font-size="10" letter-spacing="3">ROAD TO GLORY</text>
+</svg>

@@ -1,8 +1,71 @@
+<div align="center">
+
+![Tournament Platform — Community Tournament Operating System](docs/assets/readme/banner.svg)
+
 # Tournament Platform
 
-**Nền tảng vận hành giải đấu cộng đồng dành cho Player, Captain, Operator và Admin.**
+**Từ đội hình đầu tiên đến khoảnh khắc nâng cúp.**
 
-Tournament Platform quản lý toàn bộ vòng đời giải đấu: định danh người chơi, liên kết UID game, đăng ký đội, giữ phí tham gia, check-in, tổ chức trận đấu, xác minh kết quả, giải quyết tranh chấp, chia thưởng và lưu lịch sử. Sản phẩm hướng đến một **Community Tournament Operating System** cho cộng đồng Esports Việt Nam.
+Nền tảng vận hành giải đấu cộng đồng dành cho **Player · Captain · Operator · Admin**.
+
+![Specification](https://img.shields.io/badge/Specification-v1.4-8B5CF6?style=for-the-badge)
+![Development](https://img.shields.io/badge/Status-Foundation_in_progress-F59E0B?style=for-the-badge)
+![Alpha](https://img.shields.io/badge/Alpha-Sandbox_V-06B6D4?style=for-the-badge)
+
+![Flutter](https://img.shields.io/badge/Flutter-Android_%2F_iOS-02569B?style=flat-square&logo=flutter&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-API_%26_Workers-E0234E?style=flat-square&logo=nestjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-Operator_%26_Admin-18181B?style=flat-square&logo=nextdotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Source_of_truth-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Cache_%26_Presence-DC382D?style=flat-square&logo=redis&logoColor=white)
+
+[Khởi chạy dự án](#phát-triển-cục-bộ) · [Kiến trúc](#kiến-trúc-hệ-thống) · [Roadmap](#lộ-trình-phát-triển) · [Đặc tả v1.4](docs/Tournament_Platform_System_Specification_v1.4.md)
+
+</div>
+
+---
+
+## Giới thiệu hệ thống
+
+Tournament Platform được xây dựng cho những giải đấu cộng đồng — từ nhóm người chơi muốn tổ chức một giải “ao làng” đến đội ngũ vận hành cần quản lý nhiều trận đấu cùng lúc. Sản phẩm hướng đến một **Community Tournament Operating System** cho cộng đồng Esports Việt Nam, kết nối người chơi, đội trưởng, Operator và quản trị viên trong một hành trình thống nhất.
+
+Hệ thống quản lý toàn bộ vòng đời giải: định danh người chơi, liên kết UID game, đăng ký đội, giữ phí tham gia, check-in, tổ chức trận đấu, xác minh kết quả, giải quyết tranh chấp, chia thưởng và lưu lịch sử. Người chơi tham gia qua ứng dụng mobile; Operator và Admin tác nghiệp trên các web dashboard riêng.
+
+> [!NOTE]
+> **Các khả năng sản phẩm bên dưới là mục tiêu thiết kế theo đặc tả v1.4.** Dự án đang xây dựng Foundation; xem [trạng thái triển khai](#trạng-thái-triển-khai) để biết phần nào đã có trong mã nguồn.
+
+### Vấn đề hệ thống hướng đến giải quyết
+
+Khi đăng ký, lịch thi đấu, mã phòng và bằng chứng kết quả nằm rải rác trong các nhóm chat hoặc bảng tính, việc vận hành phụ thuộc nhiều vào thao tác thủ công. Tournament Platform hướng đến tập trung các thông tin và hành động này theo từng giải, từng đội và từng trận.
+
+- **Đăng ký và đội hình:** theo dõi slot, UID, điều kiện tham dự và cam kết phí trong cùng một luồng.
+- **Lịch đấu và check-in:** hiển thị deadline thống nhất, nhắc người chơi và hỗ trợ Operator xử lý vắng mặt theo policy.
+- **Lobby và thông tin trận:** cung cấp mã phòng, quyền host, trạng thái ready và thông báo cho đúng người tham gia.
+- **Kết quả và tranh chấp:** đối chiếu khai báo hai bên, lưu evidence và đưa xung đột vào workflow có người chịu trách nhiệm.
+- **Phí và giải thưởng:** phân biệt V khả dụng/đang giữ, áp dụng quy tắc hoàn phí và lưu lịch sử quyết toán có thể truy vết.
+
+### Giá trị cho từng người dùng
+
+| Người dùng | Trải nghiệm mục tiêu |
+| --- | --- |
+| 🎮 **Player** | Tìm giải, chọn đội, xác nhận tham dự, check-in, xem lobby và theo dõi kết quả/thưởng trong ứng dụng mobile. |
+| 🛡️ **Captain** | Theo dõi đội hình, rủ đồng đội, host trận khi được chỉ định và gửi kết quả/bằng chứng theo quyền được cấp. |
+| 🎛️ **Operator** | Giám sát trận đấu, ưu tiên attention items, xử lý no-show, host fallback và tranh chấp từ một trung tâm tác nghiệp. |
+| 🧩 **Admin** | Quản lý game, rule versions, templates, queues, staff và phân quyền; hỗ trợ moderation/finance/audit qua các workflow tương ứng. |
+
+### Điểm khác biệt trong thiết kế
+
+- **Vận hành trọn vòng đời:** đăng ký, thi đấu và quyết toán nằm trong cùng mô hình trạng thái, có snapshot lịch sử.
+- **Hỗ trợ nhiều game và thể thức:** tách GameMode, RuleVersion và result model; khởi đầu với Liên Quân 5v5 và mở rộng sang Free Fire Battle Royale.
+- **Gom đội linh hoạt:** tạo/tham gia đội mở hoặc có mật khẩu, chuyển đội atomic và tái sử dụng Participation Hold trong cùng Queue.
+- **Kết quả có quy trình xác minh:** phân biệt PROVISIONAL với FINAL, có dispute window trước khi advance bracket.
+- **Tài chính có dấu vết:** ledger kép, transaction và payout idempotent hỗ trợ đối soát phí, thưởng và commission.
+- **Tự động hóa kết hợp con người:** hệ thống xử lý luồng chuẩn; Operator tập trung vào ngoại lệ cần đánh giá và quyết định.
+
+### Hành trình trải nghiệm
+
+| 🎮 Assemble | ⚔️ Compete | 🏆 Celebrate |
+| :--- | :--- | :--- |
+| Liên kết UID, chọn giải, lập đội và xác nhận tham dự. | Check-in, vào lobby, thi đấu và xác minh kết quả. | Chốt kết quả, chia thưởng và lưu dấu hành trình. |
 
 | Thông tin | Giá trị |
 | --- | --- |
@@ -12,8 +75,11 @@ Tournament Platform quản lý toàn bộ vòng đời giải đấu: định da
 | Client chính | Flutter Android/iOS; Operator Web và Admin Web riêng |
 | Tài chính Alpha | Sandbox / Fake V |
 
-## Mục lục
+<details>
+<summary><strong>🧭 Khám phá tài liệu dự án</strong></summary>
 
+
+- [Giới thiệu hệ thống](#giới-thiệu-hệ-thống)
 - [Tầm nhìn và phạm vi](#tầm-nhìn-và-phạm-vi)
 - [Trạng thái triển khai](#trạng-thái-triển-khai)
 - [Vai trò và quyền hạn](#vai-trò-và-quyền-hạn)
@@ -28,6 +94,10 @@ Tournament Platform quản lý toàn bộ vòng đời giải đấu: định da
 - [Lộ trình phát triển](#lộ-trình-phát-triển)
 - [Quy trình đóng góp](#quy-trình-đóng-góp)
 - [Tài liệu và quyết định còn mở](#tài-liệu-và-quyết-định-còn-mở)
+
+</details>
+
+---
 
 ## Tầm nhìn và phạm vi
 
