@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
+import { OutboxLifecycleService } from './outbox/outbox-lifecycle.service.js';
 
-@Module({})
+@Module({ providers: [OutboxLifecycleService] })
 export class WorkerModule {}
 

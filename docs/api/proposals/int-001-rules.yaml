@@ -1,0 +1,171 @@
+openapi: 3.1.0
+info:
+  title: Tournament Platform Identity and Rules Proposal
+  version: 0.2.0-draft
+  description: CCR-001 extension; proposed endpoint/DTO design, requires coordinated review.
+servers:
+  - url: http://localhost:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/email-verification/request:
+    post:
+      operationId: requestEmailVerification
+      summary: Request a rate-limited verification email for the authenticated account
+      responses:
+        '202':
+          description: Request accepted; no verification token returned
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /auth/verify-email:
+    post:
+      operationId: confirmEmailVerification
+      summary: Consume a hashed single-use, purpose-bound verification token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                  writeOnly: true
+      responses:
+        '204':
+          description: Email verified; no automatic login
+        '400':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /auth/logout:
+    post:
+      operationId: revokeCurrentSession
+      summary: Revoke current session and its refresh family
+      responses:
+        '204':
+          description: Session revoked
+        '401':
+          $ref: '#/components/responses/Error'
+  /auth/logout-all:
+    post:
+      operationId: revokeAllSessions
+      summary: Revoke all sessions of the authenticated actor
+      responses:
+        '204':
+          description: All sessions revoked
+        '401':
+          $ref: '#/components/responses/Error'
+  /rules:
+    get:
+      operationId: listCurrentRules
+      summary: Current immutable rule documents, versions and hashes
+      security: []
+      responses:
+        '200':
+          description: Rule documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleDocument'
+  /users/me/rule-acceptances:
+    get:
+      operationId: getMyRuleAcceptances
+      summary: Server-recorded rule acceptance history
+      responses:
+        '200':
+          description: Acceptances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleAcceptance'
+        '401':
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: acceptCurrentRule
+      summary: Accept an immutable document; actor and timestamp come from server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rule_type, rule_version, content_hash]
+              properties:
+                rule_type:
+                  $ref: '#/components/schemas/RuleType'
+                rule_version:
+                  type: string
+                  minLength: 1
+                content_hash:
+                  type: string
+                  pattern: '^[a-f0-9]{64}$'
+      responses:
+        '200':
+          description: Recorded acceptance; repeat identical acceptance returns existing record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleAcceptance'
+        '401':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: Shared error; operation-specific codes remain under review
+      content:
+        application/json:
+          schema:
+            $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope'
+  schemas:
+    RuleType:
+      type: string
+      enum: [COMMUNITY_RULES, PLAYER_CODE_OF_CONDUCT, OPERATOR_CODE_OF_CONDUCT]
+    RuleDocument:
+      type: object
+      additionalProperties: false
+      required: [rule_type, rule_version, content_hash, content]
+      properties:
+        rule_type:
+          $ref: '#/components/schemas/RuleType'
+        rule_version:
+          type: string
+        content_hash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        content:
+          type: string
+    RuleAcceptance:
+      type: object
+      additionalProperties: false
+      required: [rule_type, rule_version, content_hash, accepted_at]
+      properties:
+        rule_type:
+          $ref: '#/components/schemas/RuleType'
+        rule_version:
+          type: string
+        content_hash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        accepted_at:
+          type: string
+          format: date-time

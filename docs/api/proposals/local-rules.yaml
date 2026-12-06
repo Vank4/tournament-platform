@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local Identity Rules Experiment
+  version: 0.1.0-draft-local
+  description: CCR-007, development/test only. Authenticated local reading and acceptance, not frozen production onboarding.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /rules:
+    get:
+      operationId: localListRules
+      summary: Read the latest effective immutable rule texts
+      responses:
+        '200':
+          description: Current documents; empty list is not proof of eligibility
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success,data,meta]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/RuleDocument' }
+                  meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /users/me/rule-acceptances:
+    get:
+      operationId: localRuleHistory
+      summary: Read only the current authenticated actor's acceptance history
+      responses:
+        '200':
+          description: Acceptance history, which may include older versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success,data,meta]
+                properties:
+                  success: { type: boolean, const: true }
+                  data:
+                    type: array
+                    items: { $ref: './int-001-rules.yaml#/components/schemas/RuleAcceptance' }
+                  meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: localAcceptRule
+      summary: Record exact current required version/hash; actor/time come from server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rule_type,rule_version,content_hash]
+              properties:
+                rule_type: { $ref: './int-001-rules.yaml#/components/schemas/RuleType' }
+                rule_version: { type: string, minLength: 1, maxLength: 128 }
+                content_hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        '200':
+          description: Recorded acceptance; identical current repeats retain the original timestamp
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success,data,meta]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: './int-001-rules.yaml#/components/schemas/RuleAcceptance' }
+                  meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Error:
+      description: Sanitized error; 404 when local Auth/Rules is disabled
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }
+  schemas:
+    RuleDocument:
+      type: object
+      additionalProperties: false
+      required: [rule_type,rule_version,content_hash,effective_from,required,content_ref,content]
+      properties:
+        rule_type: { $ref: './int-001-rules.yaml#/components/schemas/RuleType' }
+        rule_version: { type: string }
+        content_hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        effective_from: { type: string, format: date-time }
+        required: { type: boolean }
+        content_ref: { type: string }
+        content: { type: string, minLength: 1, maxLength: 200000 }

@@ -1,0 +1,1034 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tournament individual attendance and contact",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-022: tournament attendance, not Match ready or no-show adjudication. Manual private contact evidence; no provider delivery, money or automatic scheduler.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Attendance",
+      "description": "Own check-in and currently assigned Operator contact workflow."
+    }
+  ],
+  "paths": {
+    "/tournaments/instances/{id}/attendance": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readOwnAttendance",
+        "summary": "Read own original-policy attendance window",
+        "tags": [
+          "Attendance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Private local receipt; not no-show, match-ready or money authority.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Own"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tournaments/instances/{id}/attendance/check-in": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "checkInOwnAttendance",
+        "summary": "Check in self only, including original grace period",
+        "tags": [
+          "Attendance"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private local receipt; not no-show, match-ready or money authority.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operator/tournaments/instances/{id}/attendance": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readAssignedAttendance",
+        "summary": "Redacted board for current ACTIVE assigned Operator",
+        "tags": [
+          "Attendance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Private local receipt; not no-show, match-ready or money authority.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Board"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operator/tournaments/instances/{id}/attendance/contacts": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "recordAssignedAttendanceContact",
+        "summary": "Append private manual contact attestation under original grace policy",
+        "tags": [
+          "Attendance"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private local receipt; not no-show, match-ready or money authority.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ContactReceipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input, session, assignment, original-policy timing/revision or dependency failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policy_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "opens_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closes_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "grace_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "required_contact_attempts": {
+            "const": 3
+          },
+          "contact_interval_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "policy_version",
+          "opens_at",
+          "closes_at",
+          "grace_seconds",
+          "required_contact_attempts",
+          "contact_interval_seconds"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roster_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "check_in_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checked_in_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timing": {
+            "enum": [
+              "ON_TIME",
+              "DURING_GRACE"
+            ]
+          }
+        },
+        "required": [
+          "instance_id",
+          "roster_member_id",
+          "check_in_id",
+          "checked_in_at",
+          "timing"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "channel": {
+            "enum": [
+              "IN_APP",
+              "PHONE",
+              "OTHER"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "NO_RESPONSE",
+              "REACHED",
+              "DELIVERY_FAILED"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "channel",
+          "outcome",
+          "occurred_at"
+        ]
+      },
+      "Own": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roster_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "grace_ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "phase": {
+            "enum": [
+              "NOT_OPEN",
+              "AWAITING_CHECK_IN",
+              "MISSING",
+              "GRACE_EXPIRED",
+              "CHECKED_IN"
+            ]
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "check_in": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Receipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "instance_id",
+          "roster_member_id",
+          "policy",
+          "grace_ends_at",
+          "phase",
+          "open",
+          "check_in"
+        ]
+      },
+      "ContactReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roster_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "channel": {
+            "enum": [
+              "IN_APP",
+              "PHONE",
+              "OTHER"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "NO_RESPONSE",
+              "REACHED",
+              "DELIVERY_FAILED"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "instance_id",
+          "roster_member_id",
+          "id",
+          "sequence",
+          "channel",
+          "outcome",
+          "occurred_at"
+        ]
+      },
+      "ContactInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roster_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expected_attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "channel": {
+            "enum": [
+              "IN_APP",
+              "PHONE",
+              "OTHER"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "NO_RESPONSE",
+              "REACHED",
+              "DELIVERY_FAILED"
+            ]
+          },
+          "evidence_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "roster_member_id",
+          "expected_attempts",
+          "channel",
+          "outcome",
+          "evidence_note"
+        ]
+      },
+      "Board": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "grace_ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "instance_status": {
+            "type": "string"
+          },
+          "no_show_authorized": {
+            "const": false
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 1280,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "roster_member_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entry_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "phase": {
+                  "enum": [
+                    "NOT_OPEN",
+                    "AWAITING_CHECK_IN",
+                    "MISSING",
+                    "GRACE_EXPIRED",
+                    "CHECKED_IN"
+                  ]
+                },
+                "check_in": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contacts": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  }
+                }
+              },
+              "required": [
+                "roster_member_id",
+                "entry_id",
+                "phase",
+                "check_in",
+                "contacts"
+              ]
+            }
+          }
+        },
+        "required": [
+          "instance_id",
+          "policy",
+          "grace_ends_at",
+          "instance_status",
+          "no_show_authorized",
+          "items"
+        ]
+      }
+    }
+  }
+}

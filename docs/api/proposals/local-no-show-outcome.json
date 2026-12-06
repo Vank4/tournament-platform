@@ -1,0 +1,442 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Guarded canonical two-entry walkover",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-024. Current PUSH/PLAYER_FAULT gate is not relaxed. No fake scores/wins, money or lifecycle completion.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "NoShowOutcome",
+      "description": "Server-derived original-policy two-entry no-play outcome. Live positive path gated by actual delivery proof."
+    }
+  ],
+  "paths": {
+    "/operator/tournaments/instances/{id}/no-show-outcome": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readCanonicalNoShowOutcome",
+        "summary": "Current assigned Operator reads revalidated sealed outcome",
+        "tags": [
+          "NoShowOutcome"
+        ],
+        "x-required-assignment": "ACTIVE",
+        "responses": {
+          "200": {
+            "description": "Sealed no-play outcome, no payment or lifecycle authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Outcome"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordCanonicalNoShowOutcome",
+        "summary": "Derive and seal exact two-entry walkover; no client winner/amount/clock",
+        "tags": [
+          "NoShowOutcome"
+        ],
+        "x-required-assignment": "ACTIVE",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sealed no-play outcome, no payment or lifecycle authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Outcome"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input/session/assignment/original source/PUSH evidence or dependency guard; no effects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policy_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "const": "TWO_ENTRY_FINAL"
+          },
+          "required_players": {
+            "const": "FULL_ROSTER"
+          }
+        },
+        "required": [
+          "policy_version",
+          "scope",
+          "required_players"
+        ]
+      },
+      "Outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "const": "FINAL_WALKOVER"
+          },
+          "winner_entry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "loser_entry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "placements": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "entry_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "position": {
+                  "enum": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "required": [
+                "entry_id",
+                "position"
+              ]
+            }
+          },
+          "played_match": {
+            "const": false
+          },
+          "add_match_win": {
+            "const": false
+          },
+          "add_win_streak": {
+            "const": false
+          },
+          "source_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "financial_effects_authorized": {
+            "const": false
+          }
+        },
+        "required": [
+          "id",
+          "instance_id",
+          "kind",
+          "winner_entry_id",
+          "loser_entry_id",
+          "placements",
+          "played_match",
+          "add_match_win",
+          "add_win_streak",
+          "source_hash",
+          "financial_effects_authorized"
+        ]
+      }
+    }
+  }
+}

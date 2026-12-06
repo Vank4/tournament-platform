@@ -1,0 +1,280 @@
+openapi: 3.1.0
+info:
+  title: Reviewed Registration Policy and Recovery (local)
+  version: 0.1.0-draft-local
+  description: CCR-016. Two-capability staff review/publication and canonical withdrawal. Internal admission commands are staged; HTTP create/join remains gated. No production/provider approval or persistent migration.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /admin/tournaments/registration-policies:
+    post:
+      operationId: localCreateRegistrationPolicy
+      summary: Capture canonical configuration and immutable review candidate
+      x-required-capabilities: [FINANCE, TOURNAMENT_OPERATIONS]
+      description: Verified ACTIVE staff and fresh MFA. No Player-controlled price, penalty amounts or publication clock. Policy/legal content is authored explicitly, never generated or fetched from arbitrary URL. Does not approve or publish.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePolicy'
+      responses:
+        '201':
+          $ref: '#/components/responses/Policy'
+        default:
+          $ref: './local-registration.json#/components/responses/Error'
+  /admin/tournaments/registration-policies/{id}:
+    get:
+      operationId: localReadRegistrationPolicy
+      summary: Read the complete private review material before approval
+      x-required-capabilities: [FINANCE, TOURNAMENT_OPERATIONS]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Policy'
+        default:
+          $ref: './local-registration.json#/components/responses/Error'
+  /admin/tournaments/registration-policies/{id}/approve:
+    post:
+      operationId: localApproveRegistrationPolicy
+      summary: Independent staff review with current configuration/hash revalidation
+      x-required-capabilities: [FINANCE, TOURNAMENT_OPERATIONS]
+      description: Fresh MFA and reviewer different from author. Client cannot set approved, reviewer or clock. Approval is immutable; it is staff review, not external legal/provider certification.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source_hash, reason]
+              properties:
+                source_hash:
+                  $ref: '#/components/schemas/Hash'
+                reason: {type: string, minLength: 1, maxLength: 512}
+      responses:
+        '200':
+          $ref: '#/components/responses/Policy'
+        default:
+          $ref: './local-registration.json#/components/responses/Error'
+  /admin/compliance/queue-terms:
+    post:
+      operationId: localPublishReviewedRegistrationTerms
+      summary: Publish from latest independently approved immutable source only
+      x-required-capabilities: [FINANCE, TOURNAMENT_OPERATIONS]
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './local-registration.json#/components/schemas/PublishTerms'
+      responses:
+        '201':
+          $ref: '#/components/responses/Policy'
+        default:
+          $ref: './local-registration.json#/components/responses/Error'
+  /teams/{id}/leave:
+    post:
+      operationId: localWithdrawCanonicalRegistration
+      summary: Ownership/session-bound atomic release before canonical final lock
+      description: No new global rule acceptance/current GameAccount required. Legacy missing canonical artifacts requires support reconciliation. No caller-provided fee/hold/actor. Banned/revoked session recovery is a separate staff workflow. Does not open HTTP create/join.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false, maxProperties: 0}
+      responses:
+        '200':
+          $ref: '#/components/responses/Policy'
+        default:
+          $ref: './local-registration.json#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: {type: string, format: uuid}
+    Key:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: {type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$'}
+  schemas:
+    Hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+    CreatePolicy:
+      type: object
+      additionalProperties: false
+      required: [queue_id, legal_document_id, legal_content, game_mode_rule_version, server, required_verification, verification_policy_version, pricing_policy_version, scheduling, no_show, rules]
+      properties:
+        readiness_policy:
+          $ref: './local-readiness.json#/components/schemas/Policy'
+        attendance_policy:
+          $ref: './local-attendance.json#/components/schemas/Policy'
+        no_show_review_policy:
+          $ref: './local-absence-review.json#/components/schemas/Policy'
+        no_show_outcome_policy:
+          $ref: './local-no-show-outcome.json#/components/schemas/Policy'
+        exception_settlement_policy:
+          $ref: './local-walkover-distribution.json#/components/schemas/Policy'
+        walkover_finality_policy:
+          $ref: './local-exception-execution.json#/components/schemas/FinalityPolicy'
+        battle_royale_policy:
+          $ref: './local-battle-royale-results.json#/components/schemas/Policy'
+        head_to_head_policy:
+          $ref: './local-final-result-effects.json#/components/schemas/HeadPolicy'
+        queue_id: {type: string, format: uuid}
+        legal_document_id: {type: string, format: uuid}
+        legal_content: {type: string, minLength: 1, maxLength: 16384}
+        game_mode_rule_version: {type: string, minLength: 1, maxLength: 128}
+        server: {type: string, minLength: 1, maxLength: 64}
+        required_verification: {type: string, enum: [NONE, PROVIDER_VERIFIED]}
+        verification_policy_version: {type: [string, 'null'], minLength: 1, maxLength: 128}
+        pricing_policy_version: {type: string, minLength: 1, maxLength: 128}
+        settlement_policy:
+          type: object
+          additionalProperties: false
+          required: [policy_version, split]
+          properties:
+            policy_version: {type: string, minLength: 1, maxLength: 128}
+            split: {const: EQUAL_USER_ID_ASC}
+        scheduling:
+          type: object
+          additionalProperties: false
+          required: [policy_version, duration_mode, player_busy_from, player_busy_until]
+          properties:
+            policy_version: {type: string, minLength: 1, maxLength: 128}
+            duration_mode: {type: string, enum: [BRACKET_VARIABLE, FIXED_SESSION]}
+            player_busy_from: {type: string, format: date-time}
+            player_busy_until: {type: string, format: date-time}
+        no_show:
+          type: object
+          additionalProperties: false
+          required: [policy_version, disclosure, refund_content, appeal_content, excused_system_game_fault_content, unpaid_restriction_content]
+          properties:
+            policy_version: {type: string, minLength: 1, maxLength: 128}
+            disclosure: {type: string, minLength: 1, maxLength: 8192}
+            refund_content: {type: string, minLength: 1, maxLength: 4096}
+            appeal_content: {type: string, minLength: 1, maxLength: 4096}
+            excused_system_game_fault_content: {type: string, minLength: 1, maxLength: 4096}
+            unpaid_restriction_content: {type: string, minLength: 1, maxLength: 4096}
+        rules:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: './local-registration.json#/components/schemas/RuleReference'
+    Receipt:
+      type: object
+      additionalProperties: false
+      required: [id, queue_id, config_revision, source_hash]
+      properties:
+        id: {type: string, format: uuid}
+        queue_id: {type: string, format: uuid}
+        config_revision: {type: integer, minimum: 1, maximum: 2147483647}
+        source_hash:
+          $ref: '#/components/schemas/Hash'
+        approved: {type: boolean}
+        document:
+          $ref: '#/components/schemas/Material'
+    Material:
+      type: object
+      additionalProperties: false
+      required: [version, queue_id, instance_id, slot_id, mode, currency, config_revision, legal_document_id, legal_content_hash, legal_content, game, pricing, scheduling, no_show, rules]
+      properties:
+        readiness:
+          $ref: './local-readiness.json#/components/schemas/Policy'
+        attendance:
+          $ref: './local-attendance.json#/components/schemas/Policy'
+        no_show_review:
+          $ref: './local-absence-review.json#/components/schemas/Policy'
+        no_show_outcome:
+          $ref: './local-no-show-outcome.json#/components/schemas/Policy'
+        exception_settlement:
+          $ref: './local-walkover-distribution.json#/components/schemas/Policy'
+        walkover_finality:
+          $ref: './local-exception-execution.json#/components/schemas/FinalityPolicy'
+        settlement:
+          $ref: './local-sandbox-settlement.json#/components/schemas/SettlementPolicy'
+        version: {type: string, minLength: 1, maxLength: 128}
+        queue_id: {type: string, format: uuid}
+        instance_id: {type: string, format: uuid}
+        slot_id: {type: string, format: uuid}
+        mode: {const: SANDBOX}
+        currency: {const: FAKE_V}
+        config_revision: {type: integer, minimum: 1, maximum: 2147483647}
+        legal_document_id: {type: string, format: uuid}
+        legal_content_hash:
+          $ref: '#/components/schemas/Hash'
+        legal_content: {type: string, minLength: 1, maxLength: 16384}
+        game:
+          $ref: './local-registration.json#/components/schemas/TermsDocument/properties/game'
+        pricing:
+          $ref: './local-registration.json#/components/schemas/TermsDocument/properties/pricing'
+        scheduling:
+          $ref: './local-registration.json#/components/schemas/TermsDocument/properties/scheduling'
+        no_show:
+          $ref: './local-registration.json#/components/schemas/TermsDocument/properties/no_show'
+        rules:
+          $ref: './local-registration.json#/components/schemas/TermsDocument/properties/rules'
+    Withdrawal:
+      type: object
+      additionalProperties: false
+      required: [team_id, member_id, queue_id, status, team_status, revision, hold]
+      properties:
+        team_id: {type: string, format: uuid}
+        member_id: {type: string, format: uuid}
+        queue_id: {type: string, format: uuid}
+        status: {const: LEFT}
+        team_status: {enum: [FORMING, CANCELLED]}
+        revision: {type: integer, minimum: 1}
+        hold:
+          oneOf:
+            - {type: 'null'}
+            - type: object
+              additionalProperties: false
+              required: [id, status]
+              properties:
+                id: {type: string, format: uuid}
+                status: {const: RELEASED}
+  responses:
+    Policy:
+      description: Canonical local receipt; no passwords, UID, credentials or provider payload
+      headers:
+        Cache-Control:
+          schema: {type: string, const: no-store}
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [success, data, meta]
+            properties:
+              success: {const: true}
+              data:
+                oneOf:
+                  - $ref: '#/components/schemas/Receipt'
+                  - $ref: './local-registration.json#/components/schemas/TermsSnapshot'
+                  - $ref: '#/components/schemas/Withdrawal'
+              meta:
+                type: object
+                additionalProperties: false
+                required: [request_id, correlation_id]
+                properties:
+                  request_id: {type: string}
+                  correlation_id: {type: string}

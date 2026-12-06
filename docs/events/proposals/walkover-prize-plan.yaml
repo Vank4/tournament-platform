@@ -1,0 +1,10 @@
+status: draft-local-no-payout-or-stats-consumer-activated
+review: CCR-026-walkover-prize-policy
+events:
+  WALKOVER_PRIZE_PLAN_RECORDED:
+    version: 1
+    aggregate_type: WALKOVER_PRIZE_PLAN
+    aggregate_version: 1
+    payload: [plan_id, instance_id]
+privacy: No member identities, private awards, evidence or rationale in generic event/Audit/receipt.
+semantics: Plan is not paid, funded, full financial finality or an instruction to add played wins/streaks. Original future-terms policy only, no historical roster mutation.

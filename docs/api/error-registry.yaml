@@ -1,0 +1,60 @@
+source: Dev_Backend_Work_Package_v2.2.md#26-error-code-registry
+status: implemented-foundation-subset
+description: Typed mapping only; declaring a code does not implement the associated feature.
+local_experiment_errors:
+  COMMAND_NOT_RESUMABLE: {http: 409, review: CCR-029-exception-review-workflow}
+  NOTIFICATION_CALLBACK_CONFLICT: {http: 409, review: CCR-029-exception-review-workflow}
+  COMMAND_LEASE_LOST: {http: 409, review: CCR-029-exception-review-workflow}
+  EXCEPTION_CASE_CONFLICT: {http: 409, review: CCR-029-exception-review-workflow}
+  APPEAL_WINDOW_CLOSED: {http: 422, review: CCR-029-exception-review-workflow}
+  NOTIFICATION_PROVIDER_NOT_CONFIGURED: {http: 503, review: CCR-029-exception-review-workflow}
+  NOTIFICATION_CALLBACK_INVALID: {http: 401, review: CCR-029-exception-review-workflow}
+  EXCEPTION_NOTICE_REQUIRED: {http: 422, review: CCR-028-postgres-exception-adapters}
+  EXCEPTION_APPEAL_REQUIRED: {http: 422, review: CCR-028-postgres-exception-adapters}
+  EXCEPTION_REOPEN_REQUIRED: {http: 422, review: CCR-028-postgres-exception-adapters}
+  READINESS_POLICY_REQUIRED: {http: 422, review: CCR-021-readiness}
+  READINESS_CLOSED: {http: 422, review: CCR-021-readiness}
+  READINESS_REVISION_CONFLICT: {http: 409, review: CCR-021-readiness}
+  PARTICIPATION_RESTRICTION_SOURCE_REQUIRED: { http: 422, review: CCR-019-participation-restrictions }
+  SANDBOX_SETTLEMENT_SOURCE_REQUIRED: { http: 422, review: CCR-018-sandbox-settlement }
+  SANDBOX_SETTLEMENT_NOT_READY: { http: 422, review: CCR-018-sandbox-settlement }
+  SANDBOX_RECONCILIATION_REQUIRED: { http: 409, review: CCR-018-sandbox-settlement }
+  LIFECYCLE_TRANSITION_INVALID: { http: 409, review: CCR-017-registration-lifecycle }
+  LIFECYCLE_NOT_DUE: { http: 422, review: CCR-017-registration-lifecycle }
+  FINANCIAL_FINALITY_REQUIRED: { http: 422, review: CCR-017-registration-lifecycle }
+  PAYMENT_PROVIDER_NOT_CONFIGURED: { http: 503, review: CCR-014-privileged-admin-provider-boundary }
+  CANONICAL_SOURCE_REQUIRED: { http: 422, review: CCR-014-privileged-admin-provider-boundary }
+  REGISTRATION_CONTRACT_NOT_READY: { http: 422, review: CCR-013-assignment-hardening }
+  OPERATOR_APPLICATION_NOT_ELIGIBLE: { http: 422, review: CCR-011-local-operator-onboarding }
+  OPERATOR_ONBOARDING_POLICY_REQUIRED: { http: 422, review: CCR-011-local-operator-onboarding }
+  WALLET_NOT_INITIALIZED: { http: 404, review: CCR-010-local-fake-wallet }
+  SANDBOX_JOURNAL_CONFLICT: { http: 409, review: CCR-010-local-fake-wallet }
+  AUTH_INVALID_TOKEN: { http: 401, review: CCR-006-local-auth }
+  AUTH_RATE_LIMITED: { http: 429, review: CCR-006-local-auth }
+  ACTIVE_ACCOUNT_REQUIRED: { http: 403, review: CCR-009-local-game-accounts }
+  GAME_CONFIGURATION_UNAVAILABLE: { http: 422, review: CCR-009-local-game-accounts }
+  GAME_IDENTIFIER_INVALID: { http: 422, review: CCR-009-local-game-accounts }
+  GAME_UID_CONFLICT: { http: 409, review: CCR-009-local-game-accounts }
+  GAME_ACCOUNT_REVISION_CONFLICT: { http: 409, review: CCR-009-local-game-accounts }
+errors:
+  WALKOVER_PRIZE_POLICY_REQUIRED: { http: 422, review: CCR-026-walkover-prize-policy }
+  WALKOVER_PRIZE_RECIPIENT_REQUIRED: { http: 422, review: CCR-026-walkover-prize-policy }
+  WALKOVER_PRIZE_PLAN_CONFLICT: { http: 409, review: CCR-026-walkover-prize-policy }
+  NO_SHOW_FINANCE_NOT_READY: { http: 422, review: CCR-025-no-show-wallet }
+  NO_SHOW_FINANCE_MISMATCH: { http: 409, review: CCR-025-no-show-wallet }
+  NO_SHOW_OUTCOME_NOT_READY: { http: 422, review: CCR-024-canonical-walkover }
+  NO_SHOW_OUTCOME_CONFLICT: { http: 409, review: CCR-024-canonical-walkover }
+  NO_SHOW_POLICY_REQUIRED: { http: 422, review: CCR-023-no-show-review }
+  NO_SHOW_GUARD_NOT_MET: { http: 422, review: CCR-023-no-show-review }
+  NO_SHOW_REVIEW_CONFLICT: { http: 409, review: CCR-023-no-show-review }
+  ATTENDANCE_POLICY_REQUIRED: { http: 422, review: CCR-022-attendance }
+  ATTENDANCE_CLOSED: { http: 422, review: CCR-022-attendance }
+  CONTACT_GUARD_NOT_MET: { http: 422, review: CCR-022-attendance }
+  CONTACT_REVISION_CONFLICT: { http: 409, review: CCR-022-attendance }
+  ACCOUNT_EMAIL_ALREADY_EXISTS: { http: 409 }
+  EMAIL_NOT_VERIFIED: { http: 422 }
+  REQUIRED_RULE_NOT_ACCEPTED: { http: 422 }
+  ACCOUNT_SUSPENDED: { http: 403 }
+  ACCOUNT_BANNED: { http: 403 }
+  IDEMPOTENCY_KEY_REUSED: { http: 409 }
+  REAL_MONEY_CAPABILITY_DISABLED: { http: 403 }

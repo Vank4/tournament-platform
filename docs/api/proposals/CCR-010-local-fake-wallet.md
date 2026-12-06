@@ -1,0 +1,24 @@
+# CCR-010 — Fake Wallet Foundation (v2.3)
+
+Status: draft-local / 2026-10-14. Traceability: System v2.3 §12–13; Backend v2.3 §15, VSL-01. Backend-only delivery; Admin UI/manual testing remains deferred. Not production finance, payment, hold/capture or complete VSL-01.
+
+## Local contract
+
+- Explicit `POST /wallet` ensures a zero-balance sandbox wallet for the session actor after ACTIVE/current COMMUNITY_RULES+PLAYER_CODE_OF_CONDUCT guards; body exactly `{}`, Idempotency-Key required. No actor/amount/balance/currency supplied by client. Same/different-key repeats return the existing wallet, never extra credit. Only first creation appends Audit.
+- `GET /wallet` and `GET /wallet/ledger` require verified session, own wallet only; return 404 before initialization. RESTRICTED may read, but cannot initialize. Ban/suspension/revocation denied. Reads do not write/provision wallets or require terms reacceptance.
+- Responses mark mode SANDBOX, currency FAKE_V, real_money_enabled=false, cash_redeemable=false. Currency configuration stores display symbol V, reference 1000 VND/V per Alpha baseline, configuration version; this reference is not a promised conversion/payout or a financial balance. Only that safe config is seeded, no wallet/user funds.
+- Amounts/reference/balances serialized decimal strings, PostgreSQL BIGINT amounts and exact numeric sums/BigInt domain arithmetic. No JavaScript floating-point money. Buckets AVAILABLE/HELD/PENDING_WITHDRAW; balances derived from immutable entries, no editable projection or SetBalance endpoint.
+- Ledger header and entries append-only. Each committed header has >=2 lines, total debit=credit, positive per-line amounts, user bucket balances within [0,INT64_MAX]. Deferred constraint triggers check journal and balances at commit; entry inserts lock account rows. Internal posting adapter locks all referenced accounts in UUID order before writes. System sandbox clearing can be negative as a counter-account; a runtime trigger prevents runtime creation of that system account.
+- Internal sandbox journal port is NOT an HTTP command and NOT authorization for arbitrary player transfers. Future hold/funding/settlement commands need reviewed guards/business references before using it. This slice exposes no credit, transfer, withdrawal, provider, hold/capture/release or refund route. Only synthetic isolated tests provision a clearing account and financial fixtures.
+- Header business reference unique. Adapter hashes canonical line order/purpose/amounts; exact reference replay returns original journal ID without extra entries/Audit; changed payload conflicts. Errors do not log submitted references/identities/amount payloads. Generic Audit contains UUID/purpose/line count only; no PII or secret. Account/ledger/audit commit in one supplied transaction, no nesting.
+- Creating the wallet requires Identity's public session/active/rules transaction boundary. Wallet module never queries Identity's private tables. Ledger adapter may only be called by an authorized application/worker boundary; local-mode guard rejects production/off mode before SQL.
+- Wallet receipt `{id,mode,currency}` is safely retained by existing idempotency infrastructure. GET wallet adds derived balances/config, no inferred production capabilities. Ledger list newest 50 own entries, keyset optional cursor (positive decimal seq <=INT64_MAX); next_cursor null or last returned seq. Does not disclose other account IDs, actor or raw private financial references.
+- Migration 0010 append-only, runtime least-privilege grants, no ALTER of previous applied migrations. Local readiness requires 0010. No new financial event activated in registry/transport.
+
+New draft-local error WALLET_NOT_INITIALIZED (404), SANDBOX_JOURNAL_CONFLICT (409). Existing IDEMPOTENCY_KEY_REUSED and account/rule errors reused. Missing/invalid key/body/cursor 400; session 401; account 403; route disabled 404; rate limit 429; dependency 503; sanitized unexpected error 500.
+
+## Evidence required
+
+Unit exact BigInt/balance/journal validation and DTO/cursor checks; OpenAPI tests; isolated real PG+HTTP tests for zero wallet/one audit under concurrency, owner privacy, reference replay/hash conflict, balanced double-entry, unbalanced/no-entry commit denial, non-negative user buckets, immutable history, runtime system-account denial, cursor pagination, Audit failure rollback, restricted/ban/suspension/revoked sessions and production-local-mode guard. No UI testing needed in this delivery.
+
+Implementation detail: journal `creation_xid` must match `pg_current_xact_id()` for every inserted line; header/entry checks are deferred to commit and no later additions to a committed journal are allowed. Constraint-trigger timing follows [PostgreSQL CREATE TRIGGER documentation](https://www.postgresql.org/docs/current/sql-createtrigger.html); behavior is exercised by the isolated real database suite, not assumed from syntax alone.

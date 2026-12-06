@@ -1,0 +1,7 @@
+# CCR-044 — Legacy state integrity
+
+Draft/local, 04/11/2026. Legacy finalize-check-in must authenticate TOURNAMENT_OPERATIONS then fail `CANONICAL_SOURCE_REQUIRED` before business SQL, including its system entry point. Missing check-in is never no-show/DQ authority. Reviewed individual attendance, responsibility and outcome commands remain the supported path.
+
+Season activation serializes attempts and rejects direct DRAFT/terminal → ACTIVE. SCHEDULED still requires an immutable approved reward/scope snapshot, whose producer is absent in the legacy schema: it fails `CANONICAL_SOURCE_REQUIRED` before activation. Existing ACTIVE replay remains a historical read, not approval. Freeze only accepts CLOSING, captures immutable FROZEN_CANDIDATE, and cannot overwrite a snapshot. Leaderboard create/rebuild lock the parent season first and reject frozen/finalized seasons. SQL also protects frozen snapshots/ranking writes against bypass. Legacy finalize-season fails `CANONICAL_SOURCE_REQUIRED` until canonical seasonal result/anti-fraud clearance exists; frozen rank alone is insufficient authority.
+
+Legacy sanction appeal cannot restore identity to ACTIVE by deleting one restriction. REVOKED decisions for account suspension/permanent ban require the Identity-owned restoration workflow and fail before appeal/sanction writes; no other sanctions or independently imposed account restrictions are silently cleared. Other legacy appeal decisions retain current checks and remain quarantined.

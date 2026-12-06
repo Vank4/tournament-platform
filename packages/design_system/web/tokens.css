@@ -4,25 +4,43 @@
  */
 
 :root {
-  /* Surfaces & Backgrounds (Z-Elevation) */
-  --surface-z0: #0b0e14;
-  --surface-z1: #121721;
-  --surface-z2: #1c2333;
-  --surface-border: #263045;
-  --surface-border-active: #38bdf8;
+  /* Surfaces & Backgrounds v2.2 (Z-Elevation) */
+  --bg-canvas: #060913;
+  --bg-surface: #0b1220;
+  --bg-elevated: #111a2e;
+  --stroke-subtle: #22304a;
+  --stroke-active: #22d3ee;
 
-  /* Brand & Accents */
-  --primary-cyan: #00f2fe;
-  --secondary-violet: #8b5cf6;
+  /* Aliases */
+  --surface-z0: var(--bg-canvas);
+  --surface-z1: var(--bg-surface);
+  --surface-z2: var(--bg-elevated);
+  --surface-border: var(--stroke-subtle);
+  --surface-border-active: var(--stroke-active);
 
-  /* State Machine Semantic Tokens */
+  /* Brand & Accents v2.2 */
+  --accent-primary: #22d3ee;
+  --accent-secondary: #8b5cf6;
+  --primary-cyan: var(--accent-primary);
+  --secondary-violet: var(--accent-secondary);
+
+  /* Competitive Prestige v2.2 (Podium Top 3) */
+  --rank-1: #f6c453;
+  --rank-2: #c7d2e0;
+  --rank-3: #c8875a;
+
+  /* State Machine Semantic Tokens v2.2 */
+  --status-success: #22c55e;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+
   --state-open: #6366f1;        /* FORMATION_OPEN */
-  --state-warning: #f59e0b;     /* CONSOLIDATION / Grace period */
-  --state-success: #10b981;     /* READY / CHECKED_IN */
+  --state-warning: var(--status-warning); /* CONSOLIDATION */
+  --state-success: var(--status-success); /* READY / CHECKED_IN */
   --state-live: #06b6d4;        /* PLAYING */
   --state-provisional: #a855f7; /* PROVISIONAL (Dispute window) */
-  --state-danger: #ef4444;      /* DISPUTED / ACTION_REQUIRED / DQ */
-  --gold-winner: #fbbf24;       /* FINAL / COMPLETED */
+  --state-danger: var(--status-danger); /* DISPUTED / ACTION_REQUIRED */
+  --gold-winner: var(--rank-1); /* FINAL / COMPLETED */
 
   /* Text Colors */
   --text-primary: #f8fafc;
@@ -31,8 +49,9 @@
   --text-disabled: #475569;
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Space Grotesk', monospace;
+  --font-sans: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Be Vietnam Pro', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
 
   /* Spacing Grid (4px / 8px) */
   --space-xs: 4px;

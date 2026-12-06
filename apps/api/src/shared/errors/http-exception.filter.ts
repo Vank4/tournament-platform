@@ -5,31 +5,28 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
+import { ApplicationError, applicationErrors } from './application-error.js';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
-    const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
     const status =
-      exception instanceof HttpException
+      exception instanceof ApplicationError ? applicationErrors[exception.code].status : exception instanceof HttpException
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
     response.status(status).json({
       success: false,
       error: {
-        code: exception instanceof HttpException ? 'HTTP_ERROR' : 'INTERNAL_ERROR',
-        message:
-          exception instanceof HttpException
-            ? exception.message
-            : 'Unexpected server error',
+        code: exception instanceof ApplicationError ? exception.code : status >= 500 ? 'INTERNAL_ERROR' : 'HTTP_ERROR',
+        message: exception instanceof ApplicationError ? exception.message : status >= 500 ? 'Unexpected server error' : `Request failed (HTTP ${status})`,
       },
       meta: {
         request_id: response.locals.requestId,
-        path: request.url,
+        correlation_id: response.locals.correlationId,
       },
     });
   }

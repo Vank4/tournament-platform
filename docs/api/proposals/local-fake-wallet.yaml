@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local Fake Wallet Foundation
+  version: 0.1.0-draft-local
+  description: CCR-010, backend VSL-01 experiment only. Zero initialization and own derived balances/history. No public funding or production money capabilities.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /wallet:
+    post:
+      operationId: localInitializeFakeWallet
+      summary: Ensure the ACTIVE session actor has exactly one zero-created wallet after current community/player terms
+      parameters:
+        - $ref: './local-game-accounts.yaml#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, maxProperties: 0 }
+      responses:
+        '200':
+          description: Stable wallet receipt; no funds granted on create or retries
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { $ref: '#/components/schemas/WalletReceipt' }
+        default: { $ref: '#/components/responses/Error' }
+    get:
+      operationId: localReadFakeWallet
+      summary: Read only the session actor's wallet and immutable-ledger-derived balances
+      responses:
+        '200':
+          description: Own sandbox wallet in one balance/config snapshot; reads never provision
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        allOf:
+                          - $ref: '#/components/schemas/WalletReceipt'
+                          - type: object
+                            required: [display_symbol,reference_vnd_per_unit,config_version,real_money_enabled,cash_redeemable,available_v,held_v,pending_withdraw_v]
+                            properties:
+                              display_symbol: { type: string, const: V }
+                              reference_vnd_per_unit: { $ref: '#/components/schemas/Amount' }
+                              config_version: { type: string }
+                              real_money_enabled: { type: boolean, const: false }
+                              cash_redeemable: { type: boolean, const: false }
+                              available_v: { $ref: '#/components/schemas/Amount' }
+                              held_v: { $ref: '#/components/schemas/Amount' }
+                              pending_withdraw_v: { $ref: '#/components/schemas/Amount' }
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /wallet/ledger:
+    get:
+      operationId: localReadFakeWalletLedger
+      summary: Read newest 50 own immutable entries; no other account IDs/private references
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          description: Prior next_cursor; strictly older entries. Positive decimal <= INT64_MAX. Unknown query fields rejected.
+          schema: { type: string, pattern: '^[1-9][0-9]{0,18}$' }
+      responses:
+        '200':
+          description: Cursor page scoped to actor; empty history for a new wallet
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: object
+                        required: [entries,next_cursor]
+                        properties:
+                          next_cursor: { type: [string,'null'] }
+                          entries:
+                            type: array
+                            maxItems: 50
+                            items:
+                              type: object
+                              required: [seq,transaction_id,bucket,direction,amount_v,purpose,occurred_at]
+                              properties:
+                                seq: { type: string, pattern: '^[1-9][0-9]*$' }
+                                transaction_id: { type: string, format: uuid }
+                                bucket: { type: string, enum: [AVAILABLE,HELD,PENDING_WITHDRAW] }
+                                direction: { type: string, enum: [DEBIT,CREDIT] }
+                                amount_v: { $ref: '#/components/schemas/Amount' }
+                                purpose: { type: string, enum: [SANDBOX_TEST_FUNDING,SANDBOX_INTERNAL_MOVEMENT,TOURNAMENT_CAPTURE,TOURNAMENT_SETTLEMENT,SANDBOX_PENALTY_PAYMENT,SANDBOX_NO_SHOW_SETTLEMENT] }
+                                occurred_at: { type: string, format: date-time }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Error:
+      description: 400 key/body/query, 401 session, 403 account, 404 uninitialized/off, 422 current rules, 429 rate limit, 503 dependency or sanitized 500 internal failure
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }
+  schemas:
+    Envelope:
+      type: object
+      required: [success,data,meta]
+      properties:
+        success: { type: boolean, const: true }
+        data: {}
+        meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+    WalletReceipt:
+      type: object
+      required: [id,mode,currency]
+      properties:
+        id: { type: string, format: uuid }
+        mode: { type: string, const: SANDBOX }
+        currency: { type: string, const: FAKE_V }
+    Amount:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,18})$'
+      description: Exact unsigned integer <= INT64_MAX. Never parse financial values as JS floating-point numbers.

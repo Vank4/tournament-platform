@@ -1,0 +1,35 @@
+# CCR-019 — Outstanding obligations, scoped sanctions and registration serialization
+
+Draft-local, System v2.5 §§8–9,13.4–16, Backend v2.5 §§11,15–16. Extends CCR-016/018. HTTP create/join and real money remain gated; no migration into persistent tournament.
+
+## Authority and debt
+
+Wallet owns immutable PenaltyObligation and immutable payment journals/attribution; Moderation owns participation decisions via a public Wallet query port. Unpaid remaining >0 blocks **new tournament registration/create/join/transfer**, not login/profile/history/wallet/appeal/payment/earned-prize receipt or pre-start withdrawal/refund. No account status changes, negative balances, automatic DQ/no-show or arbitrary SetBalance/waive.
+
+Only a canonical confirmed PLAYER_FAULT no-show financial source may create a liability. That producer is not implemented yet: runtime creation stays unavailable, no HTTP amount/owner/source creation API or seeded real obligations. Additive storage is owner-provisioned only for explicit isolated fixtures until that producer/creation contract is reviewed. Do not infer liability from readiness NO_RESPONSE, old NO_SHOW flags or a staff-entered amount. Missing production source is an explicit remaining gate, not a mock authority.
+
+An obligation freezes subject, instance, terms/policy/source reference, principal and original settlement destinations/allocation (`BASE_TOURNAMENT_REVENUE` vs `NO_SHOW_PENALTY_REVENUE`). Those amounts/destinations must come from future no-show financial settlement, never client input. This slice does not infer how penalty covers base team revenue vs surplus, and does not create a reserve/event/no-show fund. Runtime cannot insert/update/delete obligations or alter destinations.
+
+Payments: authenticated owner POST `/users/me/penalty-obligations/{id}/payments` with `{}` + Idempotency-Key. Explicit consent uses min(AVAILABLE, remaining), no HELD/negative balance, no arbitrary amount/recipient/clock. Partial payment preserves restriction; insufficient AVAILABLE leaves everything unchanged with INSUFFICIENT_V. All payments are exact-int64 balanced immutable journals with stable reference per obligation/payment sequence, original base-before-surplus attribution and canonical ownership checks. Same/different-key concurrency cannot overpay or double-debit. Final payment emits PENALTY_OBLIGATION_PAID. Debt restriction is cleared only after *all* remaining obligations are zero; other sanctions remain effective.
+
+Existing committed membership is not retroactively invalidated by a debt imposed later; per-user Identity serialization and immutable DB-issued obligation/capture timestamps define the order. This exception never ignores current sanctions or permits a new actor with outstanding debt to register. Joining existing teams still checks existing members with their original snapshot timestamp. Final-lock uses the same ownership-bound historical membership check. This is not a blanket exemption from current rules/account/game guards.
+
+## Scoped sanctions
+
+Extend staff ApplySanction with optional `participationScope`: `{kind: PLATFORM|GAME|TOURNAMENT|NON_PARTICIPATION, gameId?, tournamentInstanceId?}`. Strict shape, exact IDs; GAME/TOURNAMENT require corresponding existing owner resource; NON_PARTICIPATION means the sanction does not restrict tournament participation. Only FEATURE_RESTRICTION/TOURNAMENT_SUSPENSION accept this field. Scope/subject immutable; new decision/revocation required for changes. Existing MODERATION/MFA/maker-checker policy remains; no new authority or automatic ban.
+
+Scoped ApplySanction requires Idempotency-Key and an allow-listed private receipt (no raw reason/evidence in generic receipts), verifies case/violation/subject linkage, and records effects plus receipt atomically. This is additive hardening of scoped authoring, not certification of every legacy Moderation command. Personal detail returns latest 50 payment references plus `older_payments`; list uses UUID cursor. Idempotent payment replay returns its historical receipt, not a current eligibility authorization; use status/read endpoints for current balances/restrictions.
+
+ACTIVE/APPEALED/UPHELD/REDUCED sanctions are effective only inside [effective_from,expires_at), using database time. DRAFT/REVOKED/EXPIRED/WARNING/OPERATOR_SUSPENSION do not block Player registration. Account sanctions and legacy TOURNAMENT_SUSPENSION without scope retain their global meaning. Legacy FEATURE_RESTRICTION with unknown scope returns PARTICIPATION_RESTRICTION_SOURCE_REQUIRED instead of guessing a chat-only/global decision. Game/instance sanctions only affect matching registration context; missing context must not authorize a new mutation.
+
+GET `/users/me/participation-restrictions` (optional game_id and tournament_instance_id), GET `/users/me/penalty-obligations` (bounded 50 items + UUID cursor) and GET `/users/me/penalty-obligations/{id}` return private allow-listed reasons/scope/remaining/payment references. Contextual status is not a capability token. No third-party UID, staff identity, evidence or raw legal content. Unknown ID/foreign obligation uses the same 404. Auth, strict query/body, rate limits and no-store; payment needs session, not new rule acceptance or ACTIVE participation eligibility.
+
+## Concurrency and events
+
+Every check/effect shares the same transaction. Sorted Identity locks precede canonical registration resource locks/Wallet accounts. Obligation insertion, payments and sanction I/U/D serialize on the affected Identity row. Obligation creation time is assigned after obtaining that lock, so a blocked insert cannot backdate a restriction ahead of a committed registration. No check-then-release gap. Replay rechecks current actor restrictions in the exact immutable queue/game context before returning a historical receipt.
+
+Wallet and Moderation ports avoid cross-owner queries. Finance uses a separate sanction-only financial-review method; unpaid participation debts do not trap existing earned prizes. Withdrawal/refund never invokes new eligibility/debt guards.
+
+Local proposed events: PENALTY_OBLIGATION_PAID, TOURNAMENT_PARTICIPATION_RESTRICTED, RESTRICTION_CLEARED. No automatic producer/event activation: creation is unavailable until canonical no-show integration. Clear event is emitted once on the transition from debt-blocked to no-debt and no active/unknown participation sanction; payment receipt separately reports current debt_remaining and whether any other restriction remains. Event payloads contain IDs/counts/hash, never raw evidence/UID/email.
+
+Stable errors: PARTICIPATION_RESTRICTION_SOURCE_REQUIRED 422, existing TOURNAMENT_RESTRICTED 422, INSUFFICIENT_V 422, owner-bound NOT_FOUND 404. Local tests must cover debt/sanction create/update/expiry/payment vs create/join races, partial/full/multiple payments, rollback, replay after restriction, non-participation rights and member snapshot chronology. Production no-show source, transfer handler, event consumers and HTTP admission rollout remain separate gates.

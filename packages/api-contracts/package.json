@@ -1,7 +1,11 @@
 {
   "name": "@tournament/api-contracts",
-  "version": "0.0.0-bootstrap",
+  "version": "0.1.0",
   "private": true,
-  "description": "Generated TypeScript API contracts; source is docs/api/openapi.yaml"
+  "description": "Derived local frontend contracts and typed fetch SDK; not production approval",
+  "type": "module",
+  "exports": {".": {"types": "./src/index.ts", "default": "./src/index.ts"}},
+  "scripts": {"typecheck": "tsc -p tsconfig.json --noEmit", "test": "node --import tsx --test test/*.test.ts"},
+  "dependencies": {"openapi-fetch": "0.17.0"}
 }
 

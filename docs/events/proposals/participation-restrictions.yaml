@@ -1,0 +1,22 @@
+status: draft-local-no-consumers-activated
+review: CCR-019-participation-restrictions
+mode: SANDBOX
+currency: FAKE_V
+events:
+  PENALTY_OBLIGATION_PAID:
+    version: 1
+    aggregate_type: PENALTY_OBLIGATION
+    aggregate_version: payment_sequence
+    payload: [obligation_id, payment_id, user_id]
+  RESTRICTION_CLEARED:
+    version: 1
+    aggregate_type: PENALTY_OBLIGATION
+    aggregate_version: payment_sequence
+    payload: [obligation_id, payment_id, user_id]
+    condition: Final payment, all user debts paid and no active or unknown participation sanction.
+  TOURNAMENT_PARTICIPATION_RESTRICTED:
+    status: reserved-not-emitted
+    reason: No canonical confirmed no-show obligation producer; runtime cannot create liabilities.
+delivery: Journal, payment, Audit, outbox and receipt commit together. Same/different key retries never repay a settled obligation or repeat clear events.
+privacy: Private owner/resource-authorized consumers only. No UID, email, legal text, destinations, staff reasons or private evidence.
+limits: Scope-specific expiry/revocation notifications and production consumers require separate reviewed integration; current eligibility is always checked transactionally.

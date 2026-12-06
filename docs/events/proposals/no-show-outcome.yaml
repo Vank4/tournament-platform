@@ -1,0 +1,10 @@
+status: draft-local-no-result-statistics-wallet-consumers-activated
+review: CCR-024-canonical-walkover
+events:
+  TWO_ENTRY_WALKOVER_RECORDED:
+    version: 1
+    aggregate_type: NO_SHOW_OUTCOME
+    aggregate_version: 1
+    payload: [outcome_id, instance_id]
+privacy: Private source contains roster/review/snapshot refs; no private source, notes, UID or financial details in event or generic Audit.
+semantics: Dedicated no-play outcome, never numeric played scores, RESULT_FINALIZED, match win or streak increment. No Wallet effects or lifecycle completion from event receipt alone.

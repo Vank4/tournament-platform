@@ -1,0 +1,220 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Paid result correction assessment",
+    "version": "0.1.0-draft-local",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/finance/result-corrections/{id}/assessment": {
+      "get": {
+        "operationId": "getPaidResultCorrectionAssessment",
+        "summary": "Assess original-policy prize impact without correction or payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only private assessment, never execution authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "proposal_id",
+                        "match_id",
+                        "instance_id",
+                        "source_hash",
+                        "terms_hash",
+                        "result_set_hash",
+                        "original_proof_hash",
+                        "payment_stage",
+                        "recipients",
+                        "additional_funding_required_v",
+                        "unrecovered_reductions_v",
+                        "execution_allowed"
+                      ],
+                      "properties": {
+                        "proposal_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "match_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "instance_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "source_hash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "terms_hash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "result_set_hash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "original_proof_hash": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "payment_stage": {
+                          "enum": [
+                            "CAPTURED",
+                            "ALLOCATED",
+                            "SETTLED"
+                          ]
+                        },
+                        "recipients": {
+                          "type": "array",
+                          "maxItems": 1280,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "user_id",
+                              "original_v",
+                              "proposed_v",
+                              "increase_v",
+                              "reduction_v"
+                            ],
+                            "properties": {
+                              "user_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "original_v": {
+                                "type": "string",
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              },
+                              "proposed_v": {
+                                "type": "string",
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              },
+                              "increase_v": {
+                                "type": "string",
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              },
+                              "reduction_v": {
+                                "type": "string",
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              }
+                            }
+                          }
+                        },
+                        "additional_funding_required_v": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "unrecovered_reductions_v": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "execution_allowed": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UUID/query/body"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Independent FINANCE + MODERATION + TO with current MFA required"
+          },
+          "404": {
+            "description": "Unknown proposal"
+          },
+          "409": {
+            "description": "Effective source changed"
+          },
+          "422": {
+            "description": "Reviewed paid final source and reconciled capture required"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+status: draft-local-producer
+source: CCR-031
+event_type: BATTLE_ROYALE_RESULT_CHANGED
+event_version: 1
+aggregate_type: BATTLE_ROYALE_RESULT
+description: Committed result-stage notification only. Consumers refetch canonical source; never trust event winner, amounts or proof.
+payload:
+  required: [match_id, revision, stage]
+  properties:
+    match_id: {type: string, format: uuid}
+    revision: {type: string}
+    stage: {type: string, enum: [DRAFT, PROVISIONAL, REVIEWED, FINAL]}

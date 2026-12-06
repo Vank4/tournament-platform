@@ -1,0 +1,1402 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tournament Registration Prerequisites Contract",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-015/016 draft-local. Terms read/accept, independently reviewed source publisher, staged atomic registration/hold/withdraw kernel and migrations 0024..0026 are implemented locally. No persistent database migration or rollout approval. HTTP create/join REGISTRATION_CONTRACT_NOT_READY remains; preview, full final-lock/cancellation/completion, restriction/event registry rollout remain pending. No client-controlled verification/money/clock/identity/eligibility or bypass flag. Hash binds document, not external approval. See local-reviewed-registration.yaml for review/recovery operations."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/tournaments/queues/{queueId}/terms": {
+      "get": {
+        "operationId": "proposedRegistrationTerms",
+        "summary": "Canonical immutable QueueTerms, no fallback to incomplete legacy row",
+        "description": "Local adapter implemented; requires verified ACTIVE session and current local migrations. Reads only complete hash/frame/scope-validated registration_terms, never legacy queue_terms_snapshot. Reviewed source publication is implemented by CCR-016, but no production policy or legal text is seeded and no persistent migration is applied.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queueId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposed canonical response; no passwords, public full UID or provider payload",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TermsSnapshot"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/queues/{queueId}/terms/acceptances": {
+      "post": {
+        "operationId": "proposedAcceptQueueTerms",
+        "summary": "Actor from session; exact queue/snapshot/hash; immutable original acceptance timestamp",
+        "description": "Local adapter with verified ACTIVE session/current global rules, strict DTO, IP/actor rate limits, idempotency and immutable acceptance+Audit in one transaction. Repeat returns original acceptance; new acceptance requires queue before final lock. No admission, Wallet or schedule effects. Publisher now uses independently reviewed CCR-016 source; HTTP create/join remains gated.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queueId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptanceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposed canonical response; no passwords, public full UID or provider payload",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TermsAcceptance"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/queues/{queueId}/registration/eligibility": {
+      "post": {
+        "operationId": "proposedPreviewRegistration",
+        "summary": "Advisory only, no reservation/hold/privilege token; atomic command revalidates all facts",
+        "description": "CCR-015 proposal only. Not implemented by adding these fields; current create/join stays fail-closed until adapter, migrations, real PG/race/recovery tests and contract approval gates pass.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queueId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposed canonical response; no passwords, public full UID or provider payload",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Eligibility"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/queues/{queueId}/teams": {
+      "post": {
+        "operationId": "proposedCreateTeamWithSelection",
+        "summary": "Atomic slot/member/identity/terms/hold/commitment/Audit/outbox/key; all owner ports required",
+        "description": "CCR-015 proposal only. Not implemented by adding these fields; current create/join stays fail-closed until adapter, migrations, real PG/race/recovery tests and contract approval gates pass.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queueId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeam"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Proposed canonical response; no passwords, public full UID or provider payload",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RegistrationReceipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teams/{teamId}/join": {
+      "post": {
+        "operationId": "proposedJoinTeamWithSelection",
+        "summary": "Queue derived from target team; all ACTIVE members revalidated; no account inferred",
+        "description": "CCR-015 proposal only. Not implemented by adding these fields; current create/join stays fail-closed until adapter, migrations, real PG/race/recovery tests and contract approval gates pass.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "teamId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinTeam"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposed canonical response; no passwords, public full UID or provider payload",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RegistrationReceipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/queue-terms": {
+      "post": {
+        "operationId": "proposedPublishCanonicalQueueTerms",
+        "summary": "FINANCE + TOURNAMENT_OPERATIONS + current MFA; owner-source snapshot, never client amounts",
+        "description": "Local CCR-016 publisher implemented. Requires FINANCE plus TOURNAMENT_OPERATIONS, fresh MFA, latest immutable candidate independently approved by a different staff member, exact canonical configuration and legal hash. No arbitrary URL, fee/window input or legal defaults. First publication is before deadline and any Team/Operations/Wallet commitment. Same-source/key replay preserves snapshot, changed source conflicts; no overwrite and no admission grant.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishTerms"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Canonical snapshot persisted only after reviewed source/role/clock checks and audit; no-store",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TermsSnapshot"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      }
+    },
+    "schemas": {
+      "Selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game_account_id",
+          "game_account_revision",
+          "terms_snapshot_id",
+          "terms_hash"
+        ],
+        "properties": {
+          "game_account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game_account_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "CreateTeam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game_account_id",
+          "game_account_revision",
+          "terms_snapshot_id",
+          "terms_hash",
+          "name",
+          "access_type"
+        ],
+        "properties": {
+          "game_account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game_account_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32,
+            "pattern": "^[A-Za-z0-9_ -]{2,32}$"
+          },
+          "access_type": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "PASSWORD_PROTECTED"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 64,
+            "writeOnly": true,
+            "description": "Team credential only. Never logged or returned; not a game/account password."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "access_type": {
+                  "const": "OPEN"
+                }
+              },
+              "required": [
+                "access_type"
+              ]
+            },
+            "then": {
+              "not": {
+                "properties": {
+                  "password": {}
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "access_type": {
+                  "const": "PASSWORD_PROTECTED"
+                }
+              },
+              "required": [
+                "access_type"
+              ]
+            },
+            "then": {
+              "properties": {
+                "password": {}
+              },
+              "required": [
+                "password"
+              ]
+            }
+          }
+        ]
+      },
+      "JoinTeam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game_account_id",
+          "game_account_revision",
+          "terms_snapshot_id",
+          "terms_hash"
+        ],
+        "properties": {
+          "game_account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game_account_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 64,
+            "writeOnly": true,
+            "description": "Team credential only. Never logged or returned; not a game/account password."
+          }
+        }
+      },
+      "TermsAcceptanceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "terms_snapshot_id",
+          "terms_hash"
+        ],
+        "properties": {
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "RuleReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_type",
+          "version",
+          "content_hash"
+        ],
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "TermsDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshot_id",
+          "version",
+          "queue_id",
+          "instance_id",
+          "slot_id",
+          "published_at",
+          "mode",
+          "currency",
+          "game",
+          "pricing",
+          "scheduling",
+          "no_show",
+          "rules",
+          "legal_content",
+          "config_revision",
+          "legal_document_id",
+          "legal_content_hash"
+        ],
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+          },
+          "mode": {
+            "const": "SANDBOX"
+          },
+          "currency": {
+            "const": "FAKE_V"
+          },
+          "game": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "game_id",
+              "game_mode_id",
+              "game_mode_rule_version",
+              "server",
+              "identifier_policy_version",
+              "required_verification",
+              "verification_policy_version"
+            ],
+            "properties": {
+              "game_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "game_mode_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "game_mode_rule_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "server": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "identifier_policy_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "required_verification": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "PROVIDER_VERIFIED"
+                ]
+              },
+              "verification_policy_version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 128
+              }
+            }
+          },
+          "pricing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_version",
+              "required_entries",
+              "roster_size",
+              "fee_v",
+              "expected_gross_v",
+              "prize_v",
+              "platform_v",
+              "operator_v"
+            ],
+            "properties": {
+              "policy_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "required_entries": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 2147483647
+              },
+              "roster_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "fee_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "expected_gross_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "prize_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "platform_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "operator_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              }
+            }
+          },
+          "scheduling": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_version",
+              "duration_mode",
+              "opens_at",
+              "final_lock_at",
+              "starts_at",
+              "player_busy_from",
+              "player_busy_until"
+            ],
+            "properties": {
+              "policy_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "duration_mode": {
+                "type": "string",
+                "enum": [
+                  "BRACKET_VARIABLE",
+                  "FIXED_SESSION"
+                ]
+              },
+              "opens_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+              },
+              "final_lock_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+              },
+              "starts_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+              },
+              "player_busy_from": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+              },
+              "player_busy_until": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+              }
+            }
+          },
+          "no_show": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_version",
+              "disclosure",
+              "team_entry_fee_v",
+              "additional_penalty_per_responsible_player_v",
+              "refund_content",
+              "appeal_content",
+              "excused_system_game_fault_content",
+              "unpaid_restriction_content",
+              "penalty_surplus_destination",
+              "operator_controls_amount"
+            ],
+            "properties": {
+              "policy_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "disclosure": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "team_entry_fee_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "additional_penalty_per_responsible_player_v": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+              },
+              "refund_content": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "appeal_content": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "excused_system_game_fault_content": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "unpaid_restriction_content": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "penalty_surplus_destination": {
+                "const": "PLATFORM_REVENUE"
+              },
+              "operator_controls_amount": {
+                "const": false
+              }
+            }
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/RuleReference"
+            }
+          },
+          "legal_content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          },
+          "config_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "legal_document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "legal_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "readiness": {
+            "$ref": "./local-readiness.json#/components/schemas/Policy"
+          },
+          "attendance": {
+            "$ref": "./local-attendance.json#/components/schemas/Policy"
+          },
+          "no_show_review": {
+            "$ref": "./local-absence-review.json#/components/schemas/Policy"
+          },
+          "no_show_outcome": {
+            "$ref": "./local-no-show-outcome.json#/components/schemas/Policy"
+          },
+          "exception_settlement": {
+            "$ref": "./local-walkover-distribution.json#/components/schemas/Policy"
+          },
+          "walkover_finality": {
+            "$ref": "./local-exception-execution.json#/components/schemas/FinalityPolicy"
+          },
+          "battle_royale": {
+            "$ref": "./local-battle-royale-results.json#/components/schemas/Policy"
+          },
+          "head_to_head": {
+            "$ref": "./local-final-result-effects.json#/components/schemas/HeadPolicy"
+          },
+          "settlement": {
+            "$ref": "./local-sandbox-settlement.json#/components/schemas/SettlementPolicy"
+          }
+        }
+      },
+      "TermsSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "queue_id",
+          "version",
+          "terms_hash",
+          "document"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "document": {
+            "$ref": "#/components/schemas/TermsDocument"
+          }
+        }
+      },
+      "TermsAcceptance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "queue_id",
+          "terms_snapshot_id",
+          "terms_version",
+          "terms_hash",
+          "accepted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "terms_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+          }
+        }
+      },
+      "Eligibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "queue_id",
+          "game_account_id",
+          "terms_snapshot_id",
+          "allowed",
+          "reasons",
+          "checked_at",
+          "reservation_created"
+        ],
+        "properties": {
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game_account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "INVALID_REGISTRATION_REQUEST",
+                "AUTH_INVALID_TOKEN",
+                "ACTIVE_ACCOUNT_REQUIRED",
+                "EMAIL_NOT_VERIFIED",
+                "REQUIRED_RULE_NOT_ACCEPTED",
+                "TERMS_NOT_ACCEPTED",
+                "TERMS_SNAPSHOT_CONFLICT",
+                "GAME_ACCOUNT_NOT_FOUND",
+                "GAME_ACCOUNT_REQUIRED",
+                "GAME_ACCOUNT_REVISION_CONFLICT",
+                "GAME_CONFIGURATION_UNAVAILABLE",
+                "GAME_VERIFICATION_REQUIRED",
+                "UID_ALREADY_REGISTERED",
+                "SCHEDULE_CONFLICT",
+                "ROSTER_VALIDATION_REQUIRED",
+                "TOURNAMENT_RESTRICTED",
+                "REGISTRATION_LOCKED",
+                "TEAM_FULL",
+                "QUEUE_CAPACITY_FULL",
+                "QUEUE_NOT_FOUND",
+                "TEAM_NOT_FOUND",
+                "ALREADY_REGISTERED",
+                "TEAM_PASSWORD_INVALID",
+                "INSUFFICIENT_V",
+                "WALLET_NOT_INITIALIZED",
+                "IDEMPOTENCY_KEY_REUSED",
+                "REAL_MONEY_CAPABILITY_DISABLED",
+                "REGISTRATION_CONTRACT_NOT_READY",
+                "AUTH_RATE_LIMITED"
+              ]
+            }
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Canonical UTC ISO timestamp from authoritative policy/database clock."
+          },
+          "reservation_created": {
+            "const": false
+          }
+        }
+      },
+      "RegistrationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "team_id",
+          "member_id",
+          "queue_id",
+          "terms_snapshot_id",
+          "game_identity_snapshot_id",
+          "schedule_commitment_id",
+          "hold",
+          "team_status",
+          "revision"
+        ],
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game_identity_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schedule_commitment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hold": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "amount_v",
+                  "status"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "amount_v": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                    "description": "Nonnegative signed-int64 V, checked with bigint; no floats or coercion."
+                  },
+                  "status": {
+                    "const": "HELD"
+                  }
+                }
+              }
+            ]
+          },
+          "team_status": {
+            "type": "string",
+            "enum": [
+              "FORMING",
+              "READY",
+              "ACTION_REQUIRED"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "error",
+          "meta"
+        ],
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REGISTRATION_REQUEST",
+                  "AUTH_INVALID_TOKEN",
+                  "ACTIVE_ACCOUNT_REQUIRED",
+                  "EMAIL_NOT_VERIFIED",
+                  "REQUIRED_RULE_NOT_ACCEPTED",
+                  "TERMS_NOT_ACCEPTED",
+                  "TERMS_SNAPSHOT_CONFLICT",
+                  "GAME_ACCOUNT_NOT_FOUND",
+                  "GAME_ACCOUNT_REQUIRED",
+                  "GAME_ACCOUNT_REVISION_CONFLICT",
+                  "GAME_CONFIGURATION_UNAVAILABLE",
+                  "GAME_VERIFICATION_REQUIRED",
+                  "UID_ALREADY_REGISTERED",
+                  "SCHEDULE_CONFLICT",
+                  "ROSTER_VALIDATION_REQUIRED",
+                  "TOURNAMENT_RESTRICTED",
+                  "REGISTRATION_LOCKED",
+                  "TEAM_FULL",
+                  "QUEUE_CAPACITY_FULL",
+                  "QUEUE_NOT_FOUND",
+                  "TEAM_NOT_FOUND",
+                  "ALREADY_REGISTERED",
+                  "TEAM_PASSWORD_INVALID",
+                  "INSUFFICIENT_V",
+                  "WALLET_NOT_INITIALIZED",
+                  "IDEMPOTENCY_KEY_REUSED",
+                  "REAL_MONEY_CAPABILITY_DISABLED",
+                  "REGISTRATION_CONTRACT_NOT_READY",
+                  "AUTH_RATE_LIMITED"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "request_id",
+              "correlation_id"
+            ],
+            "properties": {
+              "request_id": {
+                "type": "string"
+              },
+              "correlation_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PublishTerms": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "queue_id",
+          "expected_config_revision",
+          "legal_document_id",
+          "legal_content_hash"
+        ],
+        "properties": {
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expected_config_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "legal_document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "legal_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "400 malformed/injected fields; 401 session; 403 account/sanction; 404 queue/team/owned account; 409 stale revision/terms/key/UID/schedule; 422 eligibility/funds/locked/unready; 429 limits. Error codes proposed, not claims of runtime support.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

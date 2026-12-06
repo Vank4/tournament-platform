@@ -19,12 +19,10 @@ class EsportsTheme {
         primary: EsportsColors.primaryCyan,
         secondary: EsportsColors.secondaryViolet,
         surface: EsportsColors.surfaceZ1,
-        background: EsportsColors.surfaceZ0,
         error: EsportsColors.stateDanger,
         onPrimary: EsportsColors.surfaceZ0,
         onSecondary: Colors.white,
         onSurface: EsportsColors.textPrimary,
-        onBackground: EsportsColors.textPrimary,
         onError: Colors.white,
       ),
 
@@ -39,7 +37,7 @@ class EsportsTheme {
       ),
 
       // Card Theme
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: EsportsColors.surfaceZ1,
         elevation: 0,
         shape: RoundedRectangleBorder(

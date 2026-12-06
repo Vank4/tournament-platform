@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local GameAccount Experiment
+  version: 0.1.0-draft-local
+  description: CCR-009. Session-owned GameAccounts, current onboarding rules and non-PII idempotency receipts. No publisher verification or production rollout.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /games:
+    get:
+      operationId: localListGames
+      summary: Read up to 100 enabled reviewed games and effective server policies; no seeds
+      responses:
+        '200':
+          description: Catalog; an empty array is valid, not a fabricated publisher connection
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items: { $ref: '#/components/schemas/Game' }
+        default: { $ref: '#/components/responses/Error' }
+  /users/me/game-accounts:
+    get:
+      operationId: localListMyGameAccounts
+      summary: Read only the actor's current private accounts, at most 100
+      responses:
+        '200':
+          description: Private account list; no other owner's identity
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items: { $ref: '#/components/schemas/GameAccount' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: localCreateGameAccount
+      summary: Link an unverified UID for the ACTIVE actor after current community/player rule acceptance
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [game_id,server,uid,ign]
+              properties:
+                game_id: { type: string, format: uuid }
+                server: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+                uid: { type: string, pattern: '^[A-Za-z0-9_-]{1,128}$', description: 'Additionally validated against the effective reviewed server policy. Case-sensitive, no whitespace or coercion.' }
+                ign: { $ref: '#/components/schemas/IgnInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Receipt' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /users/me/game-accounts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: localUpdateGameAccountIgn
+      summary: Change IGN only, with ownership/revision checks and exact idempotent receipt replay
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ign,expected_revision]
+              properties:
+                ign: { $ref: '#/components/schemas/IgnInput' }
+                expected_revision: { type: integer, minimum: 1, maximum: 2147483646 }
+      responses:
+        '200': { $ref: '#/components/responses/Receipt' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: New random UUID per new command; same key/body for retries. Do not use personal data as keys. Scope includes actor and command/account UUID.
+      schema: { type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$' }
+  responses:
+    Error:
+      description: 400 validation/key, 401 session, 403 non-active, 404 foreign account/local disabled, 409 UID/revision/key conflict, 422 rules/config/identifier, 429 rate limit, 503 dependency or sanitized 500 internal failure
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }
+    Receipt:
+      description: Stable original non-PII receipt; GET returns current private details. Replays never bypass current session/status/rules.
+      headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data: { $ref: '#/components/schemas/MutationReceipt' }
+  schemas:
+    Envelope:
+      type: object
+      required: [success,data,meta]
+      properties:
+        success: { type: boolean, const: true }
+        data: {}
+        meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+    IgnInput:
+      type: string
+      minLength: 1
+      maxLength: 256
+      description: Server trims and normalizes NFC; normalized result must contain 1–64 Unicode code points without Cc/Cf/Cs. Input bounds are UTF-16 code units.
+      x-normalized-codepoint-limit: 64
+    MutationReceipt:
+      type: object
+      additionalProperties: false
+      required: [id,revision,verification_state]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer, minimum: 1 }
+        verification_state: { type: string, const: UNVERIFIED }
+    Game:
+      type: object
+      required: [id,code,name,servers]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        servers:
+          type: array
+          items:
+            type: object
+            required: [server,identifier_kind,policy_version]
+            properties:
+              server: { type: string }
+              identifier_kind: { type: string, enum: [DECIMAL,ASCII_TOKEN] }
+              policy_version: { type: string }
+    GameAccount:
+      type: object
+      required: [id,game_id,server,uid,ign,revision,identifier_policy_version,created_at,updated_at,verification_state]
+      properties:
+        id: { type: string, format: uuid }
+        game_id: { type: string, format: uuid }
+        server: { type: string }
+        uid: { type: string, description: Private current identity; never generic Audit/Outbox/idempotency payload. }
+        ign: { type: string, maxLength: 64 }
+        revision: { type: integer, minimum: 1 }
+        identifier_policy_version: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        verification_state: { type: string, const: UNVERIFIED }

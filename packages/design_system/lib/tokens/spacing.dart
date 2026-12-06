@@ -23,6 +23,7 @@ class EsportsSpacing {
   static const BorderRadius roundedSm = BorderRadius.all(Radius.circular(radiusSm));
   static const BorderRadius roundedMd = BorderRadius.all(Radius.circular(radiusMd));
   static const BorderRadius roundedLg = BorderRadius.all(Radius.circular(radiusLg));
+  static const BorderRadius roundedXl = BorderRadius.all(Radius.circular(radiusXl));
   static const BorderRadius roundedFull = BorderRadius.all(Radius.circular(radiusFull));
 
   // --- Screen & Card Padding ---

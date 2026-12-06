@@ -1,0 +1,1547 @@
+{
+  "profile": "0.1.0-draft-local",
+  "authority": "Derived integration inventory; never approval or eligibility authority",
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/{id}/execute",
+      "source": "proposals/local-paid-correction-execution.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-corrections/{id}/plans",
+      "source": "proposals/local-paid-correction-budget.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/{id}/approve",
+      "source": "proposals/local-paid-correction-budget.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/{id}/release",
+      "source": "proposals/local-paid-correction-budget.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/finance/result-corrections/{id}/assessment",
+      "source": "proposals/local-paid-result-assessment.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments",
+      "source": "proposals/local-tournament-reads.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/slots/{slotId}/active-queue",
+      "source": "proposals/local-tournament-reads.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/queues/{queueId}/teams",
+      "source": "proposals/local-tournament-reads.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/{instanceId}/bracket",
+      "source": "proposals/local-tournament-reads.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/{matchId}",
+      "source": "proposals/local-tournament-reads.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/{id}/corrections",
+      "source": "proposals/local-result-corrections.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/result-corrections/{id}/approve",
+      "source": "proposals/local-result-corrections.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/exception-cases/{id}/compensation-plan",
+      "source": "proposals/local-post-compensation.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/compensation-plans/{id}/approve",
+      "source": "proposals/local-post-compensation.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/compensation-plans/{id}/execute",
+      "source": "proposals/local-post-compensation.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/moderation/exception-cases",
+      "source": "proposals/local-exception-discovery.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/exception-cases/{id}/evidence",
+      "source": "proposals/local-exception-discovery.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/{matchId}/submit-result",
+      "source": "proposals/local-final-result-effects.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/{matchId}/finalize-result",
+      "source": "proposals/local-final-result-effects.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/competitive-results",
+      "source": "proposals/local-final-result-effects.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/{id}/br-placements",
+      "source": "proposals/local-battle-royale-results.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": [
+        "proposals/local-backoffice-queries.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/{id}/br-placements",
+      "source": "proposals/local-battle-royale-results.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/{id}/br-placements/submit",
+      "source": "proposals/local-battle-royale-results.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/{id}/br-placements/review",
+      "source": "proposals/local-battle-royale-results.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/{id}/br-placements/finalize",
+      "source": "proposals/local-battle-royale-results.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/absence-reviews/{id}/appeal",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/exception-cases/{id}",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/exception-cases/{id}/evidence",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-cases/{id}/proposals",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-proposals/{id}/approve",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/tournaments/{id}/clearance-cases",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-sources/{id}/revocation-cases",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/absence-reviews/{id}/financial-review-cases",
+      "source": "proposals/local-exception-workflow.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/finance/ledger-entries",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operators",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/dashboard/overview-metrics",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/overview-kpis",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/attention-queue",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/assignments",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/open-shifts",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/{id}/checkin-status",
+      "source": "proposals/local-backoffice-queries.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/notification/providers/{provider}/delivery",
+      "source": "proposals/local-notification-callback.json",
+      "status": "excluded",
+      "reason": "PROVIDER_ONLY: signed raw callback, verifier unconfigured; never a frontend delivery-success override.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/live",
+      "source": "openapi.yaml",
+      "status": "approved-bootstrap",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/ready",
+      "source": "openapi.yaml",
+      "status": "approved-bootstrap",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "source": "openapi.yaml",
+      "status": "approved-bootstrap",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/verify-email",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/resend-verification",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout-all",
+      "source": "proposals/local-auth.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/rules",
+      "source": "proposals/local-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/rule-acceptances",
+      "source": "proposals/local-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/rule-acceptances",
+      "source": "proposals/local-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/auth/step-up",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/rules/drafts",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/rules/drafts",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/rules/drafts/{id}",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/rules/drafts/{id}/publish",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/rules/versions",
+      "source": "proposals/local-admin-rules.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/games",
+      "source": "proposals/local-game-accounts.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/game-accounts",
+      "source": "proposals/local-game-accounts.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/game-accounts",
+      "source": "proposals/local-game-accounts.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/me/game-accounts/{id}",
+      "source": "proposals/local-game-accounts.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/wallet",
+      "source": "proposals/local-fake-wallet.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/wallet",
+      "source": "proposals/local-fake-wallet.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/wallet/ledger",
+      "source": "proposals/local-fake-wallet.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/operator/applications",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/application",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/profile",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/operator/me/application/withdraw",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/auth/step-up",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/applications",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/applications/{id}/review",
+      "source": "proposals/local-operator-onboarding.yaml",
+      "status": "local-experimental",
+      "reason": "Required identity/age/payout verification cannot pass without a configured real provider. No mock authority.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/policies",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/policies",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/qualification-policies",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/qualification-policies",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/applications/{id}/qualification-attempts",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/qualifications",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/games/{id}/modes",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/games/{id}/modes",
+      "source": "proposals/local-operator-qualification.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/staff/auth/step-up",
+      "source": "proposals/local-assignment-hardening.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operators/assignments",
+      "source": "proposals/local-assignment-hardening.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operators/assignments/{assignmentId}/complete",
+      "source": "proposals/local-assignment-hardening.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/templates",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/{id}/publish",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/{id}/activate",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/{id}/end",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/gates",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/gates",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/launch-checklist",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/publishers",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "local-experimental",
+      "reason": "Source/provider guards remain; authoring configuration is not provider verification or release approval.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/evaluate-progress",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: CANONICAL_SOURCE_REQUIRED.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/reward-fund/estimate",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: CANONICAL_SOURCE_REQUIRED.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/grant-rewards",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: CANONICAL_SOURCE_REQUIRED.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/queue-terms",
+      "source": "proposals/local-reviewed-registration.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": [
+        "proposals/local-privileged-admin.json",
+        "proposals/local-registration.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/tax-assessment",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: CANONICAL_SOURCE_REQUIRED.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/events/{campaignId}/rewards/{rewardId}/claim",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: CANONICAL_SOURCE_REQUIRED.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/payouts",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: PAYMENT_PROVIDER_NOT_CONFIGURED; no real-money payout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/compliance/webhooks/payment",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "BLOCKED: PAYMENT_PROVIDER_NOT_CONFIGURED.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/tax-assessment/{entitlementId}",
+      "source": "proposals/local-privileged-admin.json",
+      "status": "excluded",
+      "reason": "CONTRACT_ONLY: source-bound finance workflow not integration-ready.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/queues/{queueId}/terms",
+      "source": "proposals/local-registration.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/queues/{queueId}/terms/acceptances",
+      "source": "proposals/local-registration.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/queues/{queueId}/registration/eligibility",
+      "source": "proposals/local-registration.json",
+      "status": "excluded",
+      "reason": "CONTRACT_ONLY: no HTTP controller for this proposal.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/queues/{queueId}/teams",
+      "source": "proposals/local-registration.json",
+      "status": "excluded",
+      "reason": "BLOCKED: REGISTRATION_CONTRACT_NOT_READY; internal kernel tests do not open HTTP admission.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{teamId}/join",
+      "source": "proposals/local-registration.json",
+      "status": "excluded",
+      "reason": "BLOCKED: REGISTRATION_CONTRACT_NOT_READY.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/registration-policies",
+      "source": "proposals/local-reviewed-registration.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/registration-policies/{id}",
+      "source": "proposals/local-reviewed-registration.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/registration-policies/{id}/approve",
+      "source": "proposals/local-reviewed-registration.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{id}/leave",
+      "source": "proposals/local-reviewed-registration.yaml",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/approve",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/final-lock",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/cancel",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/finalize",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/complete",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/spawn-next",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/evaluate-windows",
+      "source": "proposals/local-registration-lifecycle.json",
+      "status": "local-experimental",
+      "reason": "Scope-limited lifecycle. No automatic scheduler/start/no-show producer; paid completion requires financial proof.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/capture",
+      "source": "proposals/local-sandbox-settlement.json",
+      "status": "local-experimental",
+      "reason": "FAKE_V, full-roster Single Elimination, reviewed prize material and actual source evidence required. No real payout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/allocate",
+      "source": "proposals/local-sandbox-settlement.json",
+      "status": "local-experimental",
+      "reason": "FAKE_V, full-roster Single Elimination, reviewed prize material and actual source evidence required. No real payout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/settle",
+      "source": "proposals/local-sandbox-settlement.json",
+      "status": "local-experimental",
+      "reason": "FAKE_V, full-roster Single Elimination, reviewed prize material and actual source evidence required. No real payout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/reconcile",
+      "source": "proposals/local-sandbox-settlement.json",
+      "status": "local-experimental",
+      "reason": "FAKE_V, full-roster Single Elimination, reviewed prize material and actual source evidence required. No real payout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/{id}",
+      "source": "proposals/local-sandbox-settlement.json",
+      "status": "local-experimental",
+      "reason": "FAKE_V, full-roster Single Elimination, reviewed prize material and actual source evidence required. No real payout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/participation-restrictions",
+      "source": "proposals/local-participation-restrictions.json",
+      "status": "local-experimental",
+      "reason": "Payments require an existing canonical obligation; runtime cannot create obligations. Test debts are owner-only fixtures.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/penalty-obligations",
+      "source": "proposals/local-participation-restrictions.json",
+      "status": "local-experimental",
+      "reason": "Payments require an existing canonical obligation; runtime cannot create obligations. Test debts are owner-only fixtures.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/penalty-obligations/{id}",
+      "source": "proposals/local-participation-restrictions.json",
+      "status": "local-experimental",
+      "reason": "Payments require an existing canonical obligation; runtime cannot create obligations. Test debts are owner-only fixtures.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/penalty-obligations/{id}/payments",
+      "source": "proposals/local-participation-restrictions.json",
+      "status": "local-experimental",
+      "reason": "Payments require an existing canonical obligation; runtime cannot create obligations. Test debts are owner-only fixtures.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/sanctions",
+      "source": "proposals/local-participation-restrictions.json",
+      "status": "local-experimental",
+      "reason": "Payments require an existing canonical obligation; runtime cannot create obligations. Test debts are owner-only fixtures.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/{id}/readiness",
+      "source": "proposals/local-readiness.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/{id}/readiness/responses",
+      "source": "proposals/local-readiness.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/{id}/readiness-attention",
+      "source": "proposals/local-readiness.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/{id}/attendance",
+      "source": "proposals/local-attendance.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/{id}/attendance/check-in",
+      "source": "proposals/local-attendance.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/{id}/attendance",
+      "source": "proposals/local-attendance.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/{id}/attendance/contacts",
+      "source": "proposals/local-attendance.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/critical-notifications",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/{id}/absence-evidence/{roster}",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/{id}/absence-reviews",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/{id}/absence-reviews",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances/{id}/absence-reviews/{review}",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{id}/absence-reviews/{review}/confirm",
+      "source": "proposals/local-absence-review.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/{id}/no-show-outcome",
+      "source": "proposals/local-no-show-outcome.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/{id}/no-show-outcome",
+      "source": "proposals/local-no-show-outcome.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/no-show",
+      "source": "proposals/local-no-show-wallet.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/no-show/settle",
+      "source": "proposals/local-no-show-wallet.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/no-show/reconcile",
+      "source": "proposals/local-no-show-wallet.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/walkover-distribution",
+      "source": "proposals/local-walkover-distribution.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/{id}/walkover-distribution",
+      "source": "proposals/local-walkover-distribution.json",
+      "status": "local-experimental",
+      "reason": "Requires current backend prerequisites; not production rollout.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/match-outcome",
+      "source": "proposals/local-walkover-distribution.json",
+      "status": "excluded",
+      "reason": "BLOCKED CCR-026: caller-selected winner is not canonical proof; CANONICAL_SOURCE_REQUIRED after staff/MFA.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/tournament-outcome",
+      "source": "proposals/local-walkover-distribution.json",
+      "status": "excluded",
+      "reason": "BLOCKED CCR-026: caller-selected champion is not canonical proof; CANONICAL_SOURCE_REQUIRED after staff/MFA.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/leaderboards",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/leaderboards/{leaderboardId}/rebuild",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboards/{leaderboardId}",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboards/{leaderboardId}/me",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/activate",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/close",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/freeze",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/{seasonId}/finalize",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/active",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/{seasonId}",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/{seasonId}/stats/me",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/moderation/reports",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/cases",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/violations",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/moderation/appeals",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/appeals/{appealId}/resolve",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/moderation/reports",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/moderation/my-sanctions",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/sanctions/{sanctionId}/approve-ban",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/events/active",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/events/{campaignId}/progress",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operators/{operatorId}/reviews",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/operators/{operatorId}/reputation",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/{instanceId}/operator-review",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/prestige",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/users/{userId}/prestige",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{instanceId}/capture-revenue",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{instanceId}/finalize-settlement",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/{instanceId}/settlement-summary",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances/{instanceId}/reconcile-fund",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/entries/{entryId}/check-in",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/{instanceId}/finalize-check-in",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/{matchId}/ready",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/{matchId}/room",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "PATCH",
+      "path": "/tournaments/matches/{matchId}/room",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/{matchId}/dispute",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/{matchId}/resolve-dispute",
+      "source": "proposals/local-legacy-quarantined.json",
+      "status": "excluded",
+      "reason": "QUARANTINED_SHAPE_ONLY CCR-041: source/authorization/privacy/pagination/idempotency certification pending; not SDK-ready. Documentation exclusion does not disable HTTP.",
+      "supersedes": []
+    }
+  ]
+}

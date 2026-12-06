@@ -1,0 +1,27 @@
+# CCR-011 — v2.3 Operator onboarding and policy guards
+
+Status: draft-local, 2026-10-14. Scope: align implemented local modules and introduce the new Operator backend requirements. Sources: System v2.3 §2/3/10; Backend §13, C16..C20. No UI/manual testing or production claim.
+
+## Onboarding vertical slice
+
+- `POST /operator/applications` strict `{}` + Idempotency-Key; session actor ACTIVE/verified, current COMMUNITY_RULES + OPERATOR_CODE_OF_CONDUCT, no suspended/revoked OperatorProfile. Starts SUBMITTED (optional DRAFT authoring not exposed). One in-flight DRAFT/SUBMITTED/UNDER_REVIEW per user; repeat/new-key submit returns existing active/approved receipt, not a second role or application.
+- `GET /operator/me/application` latest own application or null; `GET /operator/me/profile` private safe status/onboarding view. No public fake trust/profile data, no raw KYC/payout fields. Qualification/verification integration not installed; `can_receive_assignments` remains false.
+- `POST /operator/me/application/withdraw` `{expected_revision}` + key. Own SUBMITTED/UNDER_REVIEW only; recovery path does not require new terms/ACTIVE, but live verified session and sanction guards still apply. Application state WITHDRAWN is retained in history; onboarding renders NOT_APPLIED rather than inventing WITHDRAWN in the System onboarding enum. This is explicit local mapping pending shared review.
+- Reapplication after REJECTED/WITHDRAWN requires a current immutable sandbox onboarding policy explicitly allowing that case. No timeouts/reapply permissions or policy are silently seeded.
+- Reviewer capability `OPERATOR_APPLICATION_REVIEW` is separate from RULES_ADMIN. New local reviewer grant/TOTP/session-proof tables, dedicated step-up, active account and fresh 15-minute MFA; no public grant or self-review. Reviewer provisioning and policy-management workflows remain a separate implementation gate; only isolated test fixtures enroll reviewers today. No grant or policy auto-runs on the user DB.
+- Staff routes: POST `/admin/operator/auth/step-up`; GET `/admin/operator/applications` newest 100; POST `/admin/operator/applications/{id}/review` `{action:START_REVIEW|APPROVE|REJECT,expected_revision,reason}` + key. START_REVIEW from SUBMITTED; approve/reject from UNDER_REVIEW. No direct status/tier/verified fields accepted.
+- Approval rechecks target verified ACTIVE Identity and Operator rules/status in the SAME transaction. Reviewer and target user locks sorted by UUID through Identity public boundary; permission/MFA rechecked after owner lookup. Operations never query Identity internals directly. Reject/start do not activate capability and may close a now-ineligible target's pending application.
+- Approval requires current immutable sandbox policy (verification flags + explicit reapply booleans). No policy seeded; no production identity/provider claim. Missing required verification leads VERIFICATION_REQUIRED; otherwise QUALIFICATION_REQUIRED. Approval NEVER creates an ACTIVE OperatorProfile, qualification, trust tier, assignment or payout entitlement. Required provider/qualification adapters remain fail closed.
+- Account sanction/operator revocation denies new apply and approval. Separate OperatorProfileStatus/trust tier in schema; profiles are not provisioned through these routes. Runtime cannot insert/update profile status/tier or mint reviewer grants. Staff reviewer authority grants no assignment, finance, sanctions, review moderation or trust promotion rights.
+- Critical mutations use existing in-transaction idempotency, revision checks, sanitized Audit and draft outcome Outbox events where System names an outcome (SUBMITTED/APPROVED/REJECTED). Start/withdraw audited; no invented activated event. Header/payload legacy event adapter remains draft, transport disabled.
+- Decision reason stored bounded private text, user-safe and non-sensitive. Generic Audit contains decision reference/hash, action, from/to state/revision, never reason text, KYC or credentials. Application list strips owner/contact fields; self-only GET may expose safe rejection reason.
+
+## Additional framework-free v2.3 guards
+
+Assignment guard validates separate account/profile/onboarding/trust, scoped Game/GameMode qualification and expiry, policy verification, reliability threshold, availability, conflicts and non-participation in own tournament; probation cannot auto-assign without an explicit low-risk policy. Rating alone is never an assignment or sanction input.
+
+Review guard requires trusted tournament-completion/assignment-completion/roster facts, actual completed Operator subject, rating 1–5, no duplicate and configured edit window. No review endpoint or fake canonical tournament/assignment is introduced before those owners exist.
+
+Reputation computation uses versioned supplied weights/thresholds; rating weight <=10%, confidence/minimum reviews, exact basis-point arithmetic and separate rating summary. No default approved 35/20/15/15/10/5 policy is seeded and no computed score calls sanction. These domain guards are unit-tested groundwork, NOT persisted qualification/review/reputation integration.
+
+Local error registry adds Operator family errors separately from published API. Verification adapters, qualifications/attempts, actual assignment/schedule engine, participant reviews/moderation/projector/promotion, public profiles and production KYC remain pending; return no fabricated evidence. Full v2.3 compliance must not be claimed from this slice.

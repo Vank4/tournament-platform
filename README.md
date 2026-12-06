@@ -8,7 +8,7 @@
 
 Nền tảng vận hành giải đấu cộng đồng dành cho **Player · Captain · Operator · Admin**.
 
-![Specification](https://img.shields.io/badge/Specification-v1.4-8B5CF6?style=for-the-badge)
+![Specification](https://img.shields.io/badge/Specification-v2.5-8B5CF6?style=for-the-badge)
 ![Development](https://img.shields.io/badge/Status-Foundation_in_progress-F59E0B?style=for-the-badge)
 ![Alpha](https://img.shields.io/badge/Alpha-Sandbox_V-06B6D4?style=for-the-badge)
 
@@ -18,7 +18,7 @@ Nền tảng vận hành giải đấu cộng đồng dành cho **Player · Capt
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Source_of_truth-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Cache_%26_Presence-DC382D?style=flat-square&logo=redis&logoColor=white)
 
-[Khởi chạy dự án](#phát-triển-cục-bộ) · [Kiến trúc](#kiến-trúc-hệ-thống) · [Roadmap](#lộ-trình-phát-triển) · [Đặc tả v1.4](docs/Tournament_Platform_System_Specification_v1.4.md)
+[Khởi chạy dự án](#phát-triển-cục-bộ) · [Kiến trúc](#kiến-trúc-hệ-thống) · [Roadmap](#lộ-trình-phát-triển) · [Đặc tả v2.5](docs/Tournament_Platform_System_Specification_v2.5.md)
 
 </div>
 
@@ -26,12 +26,33 @@ Nền tảng vận hành giải đấu cộng đồng dành cho **Player · Capt
 
 ## Giới thiệu hệ thống
 
+Dev frontend: [Quickstart & Local Setup](docs/frontend/quickstart.md) · [API Hub / Swagger UI / typed SDK](docs/api/README.md). Chạy `npm.cmd run api:docs` để xem contract cục bộ tại **127.0.0.1:3300**; API vẫn cổng **3000**, Operator **4100**, Admin **4200**.
+
+> **Cập nhật 02/12/2026 — [ADR-0001](docs/decisions/0001-user-profile-telemetry-age-policy-and-prestige-frames.md) & [Admin Web Contract](docs/ADMIN_WEB_DATA_CONTRACT_AND_INTEGRATION.md):** Bổ sung migrations `0049` (hồ sơ mở rộng `date_of_birth`/SĐT/handle/bio/UGC, tự động ghi IP & thiết bị đăng nhập, `wallet.payout_account`) và `0050` (danh mục **Khung Avatar Vinh Danh** `engagement.avatar_frame_catalog` hỗ trợ CDN động không cần build lại app, `user_frame_grant` phân biệt vĩnh cửu/có hạn, trạng thái mặc định không khung `NULL`, và loại thưởng `FRAME` cho Event Engine); triển khai mới các console Admin Web `/?tab=accounts` (5 phân khu gồm Kho Khung Vinh Danh & trao khung trực tiếp) và `/?tab=comms` (Broadcast & Support Tickets). Các production real-money/KYC/payout gates và persistent DB rollout vẫn giữ nguyên khóa an toàn.
+
+> **Backend 04/11 — [tiến độ hiện hành](docs/backend-progress.md):** chặn legacy auto-DQ, khôi phục account mù và season finality thiếu nguồn; SQL bảo vệ frozen ranking/snapshot. Kế hoạch bù có chọn nguồn PLATFORM cùng instance, phê duyệt ngân sách độc lập và release; **execution/chi bù vẫn khóa**. **330 Node tests, 115 PostgreSQL subcases toàn luồng và 37 ca tập trung đạt**. SDK có 139 operations; 38 route legacy còn excluded, findings chưa sửa hết. Migration mới chỉ kiểm thử trên DB tạm, chưa nâng persistent `tournament`. [Phạm vi và gate](docs/security/local-reviewed-results.md). Các ghi chú ngày cũ bên dưới là lịch sử.
+
+> [!WARNING]
+> **Chưa rollout.** Assignment và admin/provider boundary đã hardening cục bộ; nhánh payout giả lập đã bỏ, các luồng thiếu canonical source/provider đang khóa trước khi ghi dữ liệu. Đây chưa phải hoàn thiện nghiệp vụ v2.5. [Tiến độ hiện hành](docs/backend-progress.md) · [Bằng chứng và giới hạn admin/provider](docs/api/proposals/CCR-014-privileged-admin-provider-boundary.md). Kết quả xanh của một slice không thay thế release gate toàn hệ thống.
+
+> Đăng ký hiện đã nối reviewed terms, atomic hold/withdraw và [lifecycle cục bộ](docs/security/local-registration-lifecycle.md); [quyết toán sandbox có phí](docs/security/local-sandbox-settlement.md) đã có capture/allocation/prize/commission và reconciliation proof cho phạm vi được hỗ trợ. **Create/join vẫn khóa**; readiness/start, event consumers và exception financial workflows chưa hoàn tất. Migration mới chỉ kiểm thử trên database tạm, chưa nâng `tournament` đang dùng.
+
+> [Hạn chế tham gia cục bộ](docs/security/local-participation-restrictions.md) đã nối nợ chưa thanh toán, sanction theo phạm vi và thanh toán sandbox chống trùng. Nợ không tự khóa tài khoản hoặc tịch thu thưởng. Nguồn tạo nghĩa vụ từ confirmed no-show vẫn chưa triển khai; dữ liệu nợ kiểm thử chỉ là fixture trên database tạm, không mở admission thực.
+
+> [Readiness CCR-021](docs/security/local-readiness.md) đã nối phản hồi từng roster member, reminder intents và attention cho assigned Operator theo policy gốc đã review. [Attendance/contact CCR-022](docs/security/local-attendance.md) bổ sung check-in từng người và grace/bằng chứng liên hệ theo terms gốc. Không tự phạt vì `NO_RESPONSE` hay hết grace; HTTP create/join vẫn khóa. Trạng thái notification/review mới nhất xem CCR-023 bên dưới.
+
+> Cập nhật **26/10 — [CCR-023](docs/security/local-absence-review.md):** inbox IN_APP thực và independent MFA/private evidence review; chưa có push nên giữ khóa PLAYER_FAULT/phạt tiền. [CCR-024](docs/security/local-no-show-outcome.md) bổ sung guarded two-entry outcome persistence/source port, chưa chứng nhận positive DB/live forfeit, bracket/lifecycle/stats hoặc no-show Wallet transaction. Scheduler/consumers chưa bật. [Checklist NO-GO](docs/updates/2026-10-26-no-show-rollout-checklist.md).
+
+> [CCR-025 Wallet](docs/security/local-no-show-wallet.md) đã nối guarded losing-side refund/forfeiture/obligation/reconciliation code theo sealed source; không auto-debit AVAILABLE, không full tournament finality. Positive unit adapters không là chứng nhận positive PostgreSQL monetary E2E. Thiếu genuine PUSH/PF thì gate vẫn khóa; chưa migrate `tournament` lâu dài.
+
+> **27/10 — [CCR-028](docs/security/local-exception-postgres.md):** đã nối adapter PostgreSQL cho quyết toán/bút toán bù, kết thúc giải hai entry không thi đấu và bản ghi thống kê walkover; không cộng trận thắng hay streak. Policy giải mới vẫn là người có mặt được nhận thưởng và khiếu nại **24 giờ từ thông báo quyết định được gửi thành công**. Nguồn thông báo/phê duyệt khiếu nại thật chưa được nhập bởi provider/workflow; runtime không có quyền tự tạo chúng nên chi tiền vẫn khóa. Chưa chứng nhận positive no-show payout E2E; chưa migrate `tournament` lâu dài.
+
 Tournament Platform được xây dựng cho những giải đấu cộng đồng — từ nhóm người chơi muốn tổ chức một giải “ao làng” đến đội ngũ vận hành cần quản lý nhiều trận đấu cùng lúc. Sản phẩm hướng đến một **Community Tournament Operating System** cho cộng đồng Esports Việt Nam, kết nối người chơi, đội trưởng, Operator và quản trị viên trong một hành trình thống nhất.
 
 Hệ thống quản lý toàn bộ vòng đời giải: định danh người chơi, liên kết UID game, đăng ký đội, giữ phí tham gia, check-in, tổ chức trận đấu, xác minh kết quả, giải quyết tranh chấp, chia thưởng và lưu lịch sử. Người chơi tham gia qua ứng dụng mobile; Operator và Admin tác nghiệp trên các web dashboard riêng.
 
 > [!NOTE]
-> **Các khả năng sản phẩm bên dưới là mục tiêu thiết kế theo đặc tả v1.4.** Dự án đang xây dựng Foundation; xem [trạng thái triển khai](#trạng-thái-triển-khai) để biết phần nào đã có trong mã nguồn.
+> **Các khả năng sản phẩm bên dưới là mục tiêu thiết kế.** Baseline: System/Backend/Frontend v2.5. Cập nhật tài liệu không đồng nghĩa code đã đạt v2.5. Xem [tiến độ backend](docs/backend-progress.md) và [thay đổi, điểm cần làm rõ, kế hoạch đối chiếu v2.5](docs/updates/2026-10-20-v2.5-baseline.md). Frontend dùng FSL, Backend dùng VSL; không ghép công việc chỉ theo số slice.
 
 ### Vấn đề hệ thống hướng đến giải quyết
 
@@ -69,11 +90,21 @@ Khi đăng ký, lịch thi đấu, mã phòng và bằng chứng kết quả n�
 
 | Thông tin | Giá trị |
 | --- | --- |
-| Đặc tả hiện hành | System Specification v1.4 — 10/10/2026 |
+| Đặc tả hiện hành | System/Backend/Frontend v2.5 — 17/10/2026 |
 | Giai đoạn phát triển | VSL-00 Foundation — đang triển khai |
 | Kiến trúc | Modular Monolith + Domain Events + Transactional Outbox |
 | Client chính | Flutter Android/iOS; Operator Web và Admin Web riêng |
 | Tài chính Alpha | Sandbox / Fake V |
+
+### Điểm nhấn baseline v2.5
+
+- **Sẵn sàng không đồng nghĩa có mặt:** readiness T-3h là cảnh báo sớm; check-in/contact thực mới là căn cứ adjudication no-show.
+- **Match Companion:** một thao tác Chụp kết quả, tự gửi bằng chứng vào private Official Match Thread; có fallback khi nền tảng không hỗ trợ, không coi ảnh là kết quả chính thức.
+- **Kết quả đúng thể thức:** chỉ FINAL advance bracket; forfeit/walkover tách khỏi played-match win; Battle Royale dùng placement và revision thay vì bracket.
+- **No-show có trách nhiệm rõ ràng:** hoàn phí người có mặt, nghĩa vụ theo policy snapshot; thiếu V tạo obligation/restriction tham gia giải, không âm ví hoặc khóa đăng nhập.
+- **Hồ sơ có quyền riêng tư:** public/own profile tách biệt, GameAccount che định danh, prestige theo entitlement; không công khai Wallet/KYC/payout.
+
+Đây là phạm vi yêu cầu mới, không phải danh sách tính năng đã nghiệm thu. [Chi tiết và mapping Backend/Frontend](docs/updates/2026-10-20-v2.5-baseline.md).
 
 <details>
 <summary><strong>🧭 Khám phá tài liệu dự án</strong></summary>
@@ -113,7 +144,7 @@ Khi đăng ký, lịch thi đấu, mã phòng và bằng chứng kết quả n�
 
 Liên Quân phải có đủ **16 đội READY**, mỗi đội **5/5 người hợp lệ**, không dùng BYE. Alpha sử dụng Sandbox/Fake V, tắt reserve/substitution và Team Waitlist. SOLO Waitlist có thể phát triển theo policy riêng.
 
-Payment/withdrawal tiền thật, Community feed đầy đủ, AI/rank matchmaking, advanced reschedule, league/season và double elimination nâng cao được triển khai ở giai đoạn sau. Các quy định về thanh toán, rút tiền, tuổi, dữ liệu cá nhân và KYC cần được rà soát trước Production theo đặc tả.
+Payment/withdrawal tiền thật, Community feed đầy đủ, AI/rank matchmaking, advanced reschedule và double elimination nâng cao được xem xét ở giai đoạn sau. Season/Stats/Leaderboard và Dynamic Event/Prestige có phạm vi riêng ở VSL-10/11; không đồng nghĩa các phần này đã hoàn thành. Các quy định về thanh toán, rút tiền, tuổi, dữ liệu cá nhân và KYC cần được rà soát trước Production theo đặc tả.
 
 ## Trạng thái triển khai
 
@@ -124,15 +155,20 @@ README mô tả cả thiết kế mục tiêu và mã nguồn hiện có. **VSL-
 | Monorepo | npm workspaces, TypeScript config và repository boundaries đã được tạo |
 | API | NestJS bootstrap, `GET /api/v1/health`, request-id middleware và error filter |
 | Worker | Application-context bootstrap và module smoke test; chưa có scheduler/consumer nghiệp vụ |
-| Realtime | Gateway bootstrap; hiện chỉ kiểm tra token có tồn tại, chưa xác minh token hoặc authorize resource subscriptions |
-| Operator/Admin Web | Hai Next.js app shell riêng; chưa tích hợp dữ liệu nghiệp vụ |
-| Player Mobile | Flutter scaffold; các thư mục feature-first đã tạo, dependency baseline và app shell nghiệp vụ còn cần triển khai |
+| Realtime | Gateway bootstrap; từ chối mọi kết nối đến khi có xác minh session/resource authorization |
+| GameAccount backend | API theo session: đọc/tạo/sửa IGN, unique UID theo game/server, revision + idempotency; chưa publisher verification hoặc catalog Admin publishing |
+| Fake Wallet backend | Khởi tạo ví 0 V, đọc số dư từ ledger và lịch sử riêng; sandbox-only, không API nạp/rút/chuyển tiền |
+| Operator backend v2.3 | Application/onboarding, qualification theo Game/GameMode, API policy và CLI reviewer có MFA/quyền riêng; không tự kích hoạt profile hoặc cấp quyền assignment |
+| Operator/Admin Web | Dashboard mẫu được giữ riêng; Admin `/rules` đã nối backend thật cho bản nháp → xem trước → xuất bản, với quyền cục bộ + MFA |
+| Player Mobile | App shell/demo; mặc định chưa kết nối, mock chỉ bật bằng debug --dart-define=TOURNAMENT_DEMO=true; release không cho bật demo |
 | Design system | Flutter tokens/theme và web CSS tokens đã có |
-| Database/infra | Docker Compose và SQL extensions/schema baseline; chưa có migration runner hoặc kiểm chứng database integration |
+| Database/infra | PostgreSQL tournament lâu dài, runtime/migration role tách biệt; đã áp dụng 0001..0011 + 0013. Readiness tổng thể chưa đạt do 0014..0020 đang pending |
 | Contracts | OpenAPI bootstrap và event envelope; chưa publish business endpoints/events hoặc generated client pipeline |
 | CI | Workflow Node và Flutter đã tạo; chưa xác nhận chạy trên remote CI |
 
-Trong lượt kiểm tra Foundation gần nhất, **Node typecheck, 5 contract/bootstrap tests và build của API/Worker/Realtime/Operator/Admin đã pass**. Flutter analyze/test, Android Emulator, database migration và staging golden path chưa được xác nhận.
+Kiểm chứng phần qualification/policy/reviewer ngày **15/10/2026**: vòng cuối **123 Node tests toàn workspace + 5 bộ tích hợp PostgreSQL đạt**; workspace typecheck và build API đạt. Unit/integration cục bộ không đồng nghĩa production readiness. Readiness tổng thể chưa đạt vì các migration `0014–0020` đang pending. Xem [bằng chứng và giới hạn](docs/updates/2026-10-15-operator-qualification.md).
+
+Identity/Game có Auth/session **opt-in cục bộ**, nội quy gắn session, Admin authoring với MFA, GameAccount ownership và Fake Wallet sandbox. Operator có application/onboarding, qualification lưu thật theo Game/GameMode, policy API và CLI quản lý reviewer; không tự tạo ACTIVE profile hoặc cấp quyền assignment. Verification chỉ có cổng tích hợp chưa cấu hình, chưa phải xác minh danh tính/tuổi/payout thực. Không tự tạo reviewer, game, policy hoặc nội quy pháp lý; không cấp tiền thử hay bật tiền thật. UI Admin vẫn hoãn; các slice Tournament/Season mới cần review/tích hợp riêng, không được chứng nhận qua bộ test qualification. [Auth](docs/security/local-auth.md) · [Rules](docs/security/local-rules.md) · [GameAccount](docs/security/local-game-accounts.md) · [Fake Wallet](docs/security/local-fake-wallet.md) · [Operator qualification](docs/security/local-operator-qualification.md).
 
 ## Vai trò và quyền hạn
 
@@ -147,6 +183,8 @@ Trong lượt kiểm tra Foundation gần nhất, **Node typecheck, 5 contract/b
 | System/Worker | Thực hiện scheduled commands và event consumers qua domain guards |
 
 Phân quyền kết hợp **RBAC và resource/attribute authorization**. Operator chỉ tác nghiệp trên giải có assignment hợp lệ; mọi command phải kiểm tra actor, resource, current state và conflict of interest. Không role nào có API chỉnh balance trực tiếp.
+
+Theo baseline v2.5, Operator cần application, verification theo policy, qualification riêng cho Game/GameMode và trust tier `PROBATION` / `QUALIFIED` / `TRUSTED`. Trust tier không thay thế trạng thái `ACTIVE` / `SUSPENDED` / `REVOKED`. **System Reliability** (score 0–100 từ dữ liệu vận hành) và **Player Rating** (1–5 sao + review count) là hai khái niệm riêng. Chỉ participant hợp lệ của assignment/tournament đã hoàn tất được review; rating thấp không tự tạo sanction. Public profile chỉ hiển thị metadata an toàn, không KYC hoặc thông tin payout. Application/qualification/policy/reviewer đã có triển khai cục bộ; verification thực, activation và tích hợp assignment/trust đầy đủ chưa được chứng nhận.
 
 ## Luồng nghiệp vụ
 
@@ -325,21 +363,22 @@ Chạy tại root repository:
 
 ```bash
 npm ci
-docker compose -f infra/docker/compose.yaml up -d
+docker compose -f infra/docker/compose.yaml up -d --no-deps --wait redis mailpit
 docker compose -f infra/docker/compose.yaml ps
 ```
 
-Xem [.env.example](.env.example) để thiết lập biến môi trường. Bootstrap hiện đọc `process.env`; chưa tự load `.env`. Có thể export biến trong terminal; PowerShell dùng `$env:API_PORT = '3000'` trước khi chạy app.
+Máy dùng PostgreSQL native với database `tournament` không chạy thêm PostgreSQL Compose trên cùng cổng 5432. Xem [hướng dẫn PostgreSQL/pgAdmin](docs/database/local-postgresql.md) và [Auth cục bộ](docs/security/local-auth.md). API tự đọc `.env` trong thư mục chạy, fallback về `.env` gốc; biến môi trường có sẵn được ưu tiên. Không đưa `.env` lên GitHub.
 
 | Dịch vụ local | Địa chỉ mặc định |
 | --- | --- |
 | API health | `http://localhost:3000/api/v1/health` |
 | Realtime | Port `3001`, Socket.IO namespace `/realtime` |
-| PostgreSQL | `localhost:5432`, database/user `tournament` |
+| PostgreSQL native | `127.0.0.1:5432`, database `tournament`; runtime `tournament_runtime`, migrations `tournament_migrator` |
 | Redis | `localhost:6379` |
+| Mailpit UI / SMTP | `localhost:8025` / `127.0.0.1:1025`, chỉ bắt email thử nghiệm |
 | MinIO API / Console | `localhost:9000` / `localhost:9001` |
 
-Compose credentials chỉ dành cho local. Storage bucket/provisioning và migration runner chưa được tự động hóa.
+Compose chỉ dành cho local. Migration runner đã có; storage bucket/provisioning và cấu hình production vẫn cần triển khai riêng.
 
 ### Chạy các ứng dụng
 
@@ -404,21 +443,23 @@ Mobile companion mục tiêu: Android overlay theo permission; iOS Push/Live Act
 
 ## Lộ trình phát triển
 
+Phạm vi dưới đây theo v2.5. Những slice đã có code cục bộ vẫn cần audit/contract/regression tương ứng; “chưa nghiệm thu” không có nghĩa không có mã nguồn.
+
 | Slice | Kết quả bàn giao | Trạng thái |
 | --- | --- | --- |
-| VSL-00 | Foundation, CI, local infra, contracts, auth/client skeleton | Đang triển khai |
-| VSL-01 | Identity, GameAccount, Sandbox Wallet và Queue discovery | Chưa triển khai |
-| VSL-02 | Team Selection, Create/Join, Terms và atomic Hold | Chưa triển khai |
-| VSL-03 | Transfer, Consolidation, warnings và hard-close expiry | Chưa triển khai |
-| VSL-04 | Roster/Entry snapshots, Tournament và Operator assignment | Chưa triển khai |
-| VSL-05 | Player check-in, contact attempts và no-show/DQ | Chưa triển khai |
-| VSL-06 | Capture Holds, allocations, Tournament start và bracket | Chưa triển khai |
-| VSL-07 | Match Room, captain host, lobby, ready và realtime | Chưa triển khai |
-| VSL-08 | Submissions/evidence, comparison và provisional results | Chưa triển khai |
-| VSL-09 | Dispute, decision, appeal guards và audit | Chưa triển khai |
-| VSL-10 | Operator-hosted Final và tournament finalization | Chưa triển khai |
-| VSL-11 | Prize split, commission, reconciliation và fund settlement | Chưa triển khai |
-| VSL-12 | Free Fire Battle Royale và placement results | Chưa triển khai |
+| VSL-00 | Foundation: bootstrap/config/health, migrations, errors, idempotency, outbox, audit, contracts | Triển khai một phần; transport/production hardening còn thiếu |
+| VSL-01 | Identity: Auth, verified email, sessions, rules, GameAccount, fake wallet | Local Auth/Rules/GameAccount/Fake Wallet Foundation đã có; production contracts, verification và tích hợp end-to-end còn thiếu |
+| VSL-02 | Game/mode, Template/Schedule/Pricing, slot và instance spawn | Chưa triển khai đầy đủ; catalog tối thiểu phục vụ GameAccount đã có |
+| VSL-03 | Team/Hold/Queue: create/join/transfer/withdraw và atomic Hold | Create/join đang fail closed trước giữ V; chờ contract GameAccount/Terms snapshot |
+| VSL-04 | Deadlines/Lock, CompetitionEntry/Roster snapshots, readiness T-3h | Chưa nghiệm thu v2.5; readiness cần đối chiếu bổ sung |
+| VSL-05 | Operator/trust, assignment, check-in/no-show/forfeit | Assignment authorization/eligibility local đã kiểm thử; activation/full lifecycle/no-show v2.5 chưa hoàn tất |
+| VSL-06 | Match Room, lobby, private evidence thread, realtime/reconnect | Chưa nghiệm thu v2.5; Companion/capture cần contract và kiểm chứng |
+| VSL-07 | Result/Dispute/Bracket, walkover, BR placement/revisions | Chưa nghiệm thu v2.5; cần FINAL-only effects và failure tests |
+| VSL-08 | Settlement, obligation/restriction, penalty revenue | Chưa nghiệm thu v2.5; cần chốt finance ambiguity và chứng minh ledger |
+| VSL-09 | Governance, sanctions/appeals, participant-only reviews/reputation | Chưa nghiệm thu v2.5; authorization/regression còn cần kiểm chứng |
+| VSL-10 | Season, stats, leaderboard projection/freeze | Có code cục bộ; chưa nghiệm thu v2.5, cần walkover/stat corrections |
+| VSL-11 | Dynamic Event, Prestige và reward entitlements | Có code cục bộ; chưa nghiệm thu v2.5, cần profile equip/invalidation |
+| VSL-12 | Production integration: payment/KYC/tax/payout và compliance gates | Có groundwork; chưa production-ready, chưa cấu hình provider thực; tiền thật vẫn OFF |
 
 Sau core Alpha: payment/withdrawal, Social/Community/Moderation mở rộng và production hardening. Alpha exit gate cần giải 16 đội end-to-end trên staging, failure scenarios, ledger reconciliation, authorization tests, backup restore và outage runbook pass.
 
@@ -438,21 +479,15 @@ AI-assisted development tuân [CODEX.md](CODEX.md), đặc tả và project skil
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [System Specification v1.4](docs/Tournament_Platform_System_Specification_v1.4.md) | Source of truth về sản phẩm, nghiệp vụ và kiến trúc |
-| [Backend Work Package v1.4](docs/Dev_Backend_Work_Package_v1.4.md) | Backend ownership, deliverables và acceptance tests |
-| [Frontend Work Package v1.4](docs/Dev_Frontend_Work_Package_v1.4.md) | Client contracts, UX, visual baseline và integration |
+| [System Specification v2.5](docs/Tournament_Platform_System_Specification_v2.5.md) | Source of truth về sản phẩm, nghiệp vụ và kiến trúc |
+| [Backend Work Package v2.5](docs/Dev_Backend_Work_Package_v2.5.md) | Backend ownership, deliverables và acceptance tests |
+| [Frontend Work Package v2.5](docs/Dev_Frontend_Work_Package_v2.5.md) | Client contracts, UX, product design, assets, visual baseline và integration |
 | [Documentation index](docs/README.md) | Contract registry và tài liệu kỹ thuật |
 | [OpenAPI](docs/api/openapi.yaml) | API contract source |
 | [Event Registry](docs/events/event-registry.yaml) | Event contract source |
 | [Packages](packages/README.md) | Shared/generated packages |
 | [Architecture decisions](docs/decisions/README.md) | ADR conventions |
 
-Contract fingerprints hiện hành:
-
-- `TEAM-FORMATION-CONTRACT-1.2 / 2026-10-09` — được v1.4 giữ nguyên.
-- `FRONTEND-VISUAL-CONTRACT-1.0 / 2026-10-10`.
-- `REPOSITORY-ARCHITECTURE-CONTRACT-1.0 / 2026-10-10`.
-
-Mục 27 của System Specification ưu tiên khi có mâu thuẫn về Team/Queue/Hold/result/finance; mục 28–29 bổ sung frontend/repository contracts. Các tham chiếu v1.2/v1.3 trong tài liệu v1.4 là phiên bản phần kế thừa, không tự động đổi fingerprint theo phiên bản file.
+System Specification v2.5 ưu tiên khi có mâu thuẫn với Backend/Frontend v2.5. Frontend v2.5 giữ `FRONTEND-VISUAL-CONTRACT-1.0 / 2026-10-10`; không tự nâng fingerprint theo phiên bản file. Các contract khác cần trạng thái review riêng. [Ghi chú baseline v2.5](docs/updates/2026-10-20-v2.5-baseline.md) nêu thay đổi so với v2.3 và các điểm chưa nhất quán trong nguồn. Không tự publish API/event/enum mới hoặc coi implementation cũ đã đạt baseline mới.
 
 Các quyết định cần khóa trước feature/Production tương ứng gồm substitution/reserve policy, refund, disconnect/remake, submit timeout, appeal SLA, BR scoring, insufficient-team outcome, Operator commission/replacement, phone contact, recording retention và real-money compliance. Policy phải được version hóa/snapshot, không hard-code rải rác.

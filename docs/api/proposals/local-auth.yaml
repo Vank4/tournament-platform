@@ -1,0 +1,205 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local Player Auth Experiment
+  version: 0.1.0-draft-local
+  description: CCR-006. Opt-in development/test only; not the published production API. Tokens are never returned by registration or verification.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security: []
+paths:
+  /auth/register:
+    post:
+      operationId: localRegister
+      summary: Register an unverified local Player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './int-001-auth.yaml#/components/schemas/RegisterRequest'
+      responses:
+        '201': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      operationId: localLogin
+      summary: Login a verified local Player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './int-001-auth.yaml#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Tokens' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      operationId: localRefresh
+      summary: Rotate refresh token; reuse revokes the entire session family
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string, pattern: '^[a-f0-9]{64}$', writeOnly: true }
+      responses:
+        '200': { $ref: '#/components/responses/Tokens' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/verify-email:
+    post:
+      operationId: localVerifyEmail
+      summary: Consume a verification body token from the local mailbox
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: { type: string, pattern: '^[a-f0-9]{64}$', writeOnly: true }
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/resend-verification:
+    post:
+      operationId: localResend
+      summary: Replace verification token; accepted response does not disclose account presence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        '202': { $ref: '#/components/responses/Status' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /users/me:
+    get:
+      operationId: localMe
+      summary: Read the current verified Player profile after live session checks
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      operationId: localLogout
+      summary: Revoke the current session family
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Status' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/logout-all:
+    post:
+      operationId: localLogoutAll
+      summary: Revoke every session for the authenticated Player
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Status' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Meta:
+      type: object
+      required: [request_id, correlation_id]
+      properties:
+        request_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+    ProfileEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: './int-001-auth.yaml#/components/schemas/User' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    TokenEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: './int-001-auth.yaml#/components/schemas/TokenPair' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    StatusEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          required: [status]
+          properties:
+            status: { type: string, enum: [accepted, revoked] }
+        meta: { $ref: '#/components/schemas/Meta' }
+  responses:
+    Error:
+      description: Sanitized error; also 404 when the local experiment is disabled
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }
+    Profile:
+      description: Local profile without credentials
+      headers:
+        Cache-Control:
+          schema: { type: string, const: no-store }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ProfileEnvelope' }
+    Tokens:
+      description: Short-lived access and opaque refresh credentials; never cache or log
+      headers:
+        Cache-Control:
+          schema: { type: string, const: no-store }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/TokenEnvelope' }
+    Status:
+      description: Accepted or revoked without credential material
+      headers:
+        Cache-Control:
+          schema: { type: string, const: no-store }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StatusEnvelope' }

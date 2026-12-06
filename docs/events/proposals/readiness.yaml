@@ -1,0 +1,20 @@
+status: draft-local-no-delivery-consumers-activated
+review: CCR-021-readiness
+events:
+  READINESS_RESPONSE_RECORDED:
+    version: 1
+    aggregate_type: TOURNAMENT_READINESS_MEMBER
+    aggregate_version: response_revision
+    payload: [instance_id, roster_member_id, state, revision]
+  READINESS_NO_RESPONSE_RECORDED:
+    version: 1
+    aggregate_type: TOURNAMENT_READINESS_MEMBER
+    aggregate_version: 1
+    payload: [instance_id, roster_member_id]
+  NOTIFICATION_INTENT_CREATED:
+    version: 1
+    aggregate_type: NOTIFICATION_INTENT
+    aggregate_version: 1
+    payload: [intent_id]
+privacy: Notes stay private in Tournament history; no note/UID/IGN/email/token/evidence in generic envelopes or intent payloads.
+semantics: Intent is not delivery. NO_RESPONSE is never attendance/no-show/DQ/debt or authority to advance a bracket. No scheduler/transport/consumer activated here.

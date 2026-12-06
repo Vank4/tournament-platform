@@ -1,0 +1,1887 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Backoffice stored-data queries",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-030 / GAP-01–08: ten read endpoints, no Battle Royale scoring mutation.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/tournaments/instances": {
+      "get": {
+        "operationId": "queryInstances",
+        "summary": "TOURNAMENT_OPERATIONS + staff MFA",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Default PENDING_ADMIN_APPROVAL; READY_FOR_APPROVAL input alias; ALL or canonical lifecycle status."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Instances"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/admin/finance/ledger-entries": {
+      "get": {
+        "operationId": "queryLedger",
+        "summary": "FINANCE + staff MFA",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "referenceType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Exact wallet journal purpose; no synthetic mapping."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Ledger"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/admin/operators": {
+      "get": {
+        "operationId": "queryOperators",
+        "summary": "OPERATOR_ASSIGNMENT + staff MFA",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Operators"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/admin/dashboard/overview-metrics": {
+      "get": {
+        "operationId": "queryMetrics",
+        "summary": "TOURNAMENT_OPERATIONS + FINANCE + MODERATION + staff MFA",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Metrics"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/operator/me/overview-kpis": {
+      "get": {
+        "operationId": "queryKpis",
+        "summary": "Active verified unsanctioned operator",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kpis"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/operator/me/attention-queue": {
+      "get": {
+        "operationId": "queryAttention",
+        "summary": "Active assigned operator",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Attention"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/operator/me/assignments": {
+      "get": {
+        "operationId": "queryAssignments",
+        "summary": "Token subject only, active verified operator",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Assignments"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/operator/open-shifts": {
+      "get": {
+        "operationId": "queryShifts",
+        "summary": "Active verified operator. Candidates only; eligibility is not granted",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Shifts"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/tournaments/instances/{id}/checkin-status": {
+      "get": {
+        "operationId": "queryBoard",
+        "summary": "Current active assigned operator, immutable attendance facts",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CheckinStatus"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    },
+    "/tournaments/matches/{id}/br-placements": {
+      "get": {
+        "operationId": "queryBr",
+        "summary": "Assigned operator or TOURNAMENT_OPERATIONS + staff MFA; read-only, scoring unavailable",
+        "description": "CCR-030. No mocks or gate enablement. Amounts/counts use decimal strings; unavailable measurements remain null/empty.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized stored facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Br"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or invalid query, UUID, status or match format"
+          },
+          "401": {
+            "description": "Missing, expired or revoked session"
+          },
+          "403": {
+            "description": "Missing capability, fresh MFA, assignment or active operator status"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Database unavailable or bounded candidate scan exceeded"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Instances": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "gameModeId",
+                "status",
+                "slotTime",
+                "rosterLockDeadline",
+                "capacityTeams",
+                "queueId",
+                "readyTeams",
+                "formingTeams",
+                "operators",
+                "totalEscrowHeld",
+                "game"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "gameModeId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "slotTime": {
+                  "type": "string"
+                },
+                "rosterLockDeadline": {
+                  "type": "string"
+                },
+                "capacityTeams": {
+                  "type": "integer"
+                },
+                "queueId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "readyTeams": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "formingTeams": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "operators": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "name",
+                      "state"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "state": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "totalEscrowHeld": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "game": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Ledger": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "businessReference",
+                "requestHash",
+                "timestamp",
+                "referenceType",
+                "status",
+                "debits",
+                "credits"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "businessReference": {
+                  "type": "string"
+                },
+                "requestHash": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "referenceType": {
+                  "type": "string"
+                },
+                "status": {
+                  "const": "COMMITTED"
+                },
+                "debits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "account",
+                      "bucket",
+                      "amount",
+                      "lineNo"
+                    ],
+                    "properties": {
+                      "account": {
+                        "type": "string"
+                      },
+                      "bucket": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^[0-9]+$"
+                      },
+                      "lineNo": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "credits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "account",
+                      "bucket",
+                      "amount",
+                      "lineNo"
+                    ],
+                    "properties": {
+                      "account": {
+                        "type": "string"
+                      },
+                      "bucket": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^[0-9]+$"
+                      },
+                      "lineNo": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Operators": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "status",
+                "tier",
+                "completedTournaments",
+                "certifications",
+                "ratingScore",
+                "reviewCount",
+                "reliabilityRate"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "completedTournaments": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "certifications": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "gameId",
+                      "modeId"
+                    ],
+                    "properties": {
+                      "gameId": {
+                        "type": "string"
+                      },
+                      "modeId": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "ratingScore": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "reviewCount": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "reliabilityRate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kpiCounters",
+          "hourlyEngagement",
+          "gameAllocation",
+          "operatorSlaPerformance",
+          "unavailableMetrics"
+        ],
+        "properties": {
+          "kpiCounters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "activeTournaments",
+              "activePlayers",
+              "pendingDisputes",
+              "escrowHeldV"
+            ],
+            "properties": {
+              "activeTournaments": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "activePlayers": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "pendingDisputes": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "escrowHeldV": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            }
+          },
+          "hourlyEngagement": {
+            "type": "array",
+            "items": {}
+          },
+          "gameAllocation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gameId",
+                "name",
+                "tournaments",
+                "pct"
+              ],
+              "properties": {
+                "gameId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tournaments": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          },
+          "operatorSlaPerformance": {
+            "type": "array",
+            "items": {}
+          },
+          "unavailableMetrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Kpis": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "totalAssignments",
+          "completedAssignments",
+          "noShows",
+          "lateCancellations",
+          "activeAssignments",
+          "slaRate",
+          "activeShiftsToday",
+          "commissionEntitlements",
+          "remunerationTrend",
+          "unavailableMetrics"
+        ],
+        "properties": {
+          "totalAssignments": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "completedAssignments": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "noShows": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "lateCancellations": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "activeAssignments": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "slaRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "activeShiftsToday": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "commissionEntitlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "amount",
+                "source"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "LEGACY",
+                    "REVIEWED_SETTLEMENT",
+                    "EXCEPTION_SETTLEMENT"
+                  ]
+                }
+              }
+            }
+          },
+          "remunerationTrend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "day",
+                "source",
+                "amount"
+              ],
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "source": {
+                  "enum": [
+                    "LEGACY",
+                    "REVIEWED_SETTLEMENT",
+                    "EXCEPTION_SETTLEMENT"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          },
+          "unavailableMetrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Attention": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "matchId",
+                "instanceId",
+                "roundName",
+                "state",
+                "kind"
+              ],
+              "properties": {
+                "matchId": {
+                  "type": "string"
+                },
+                "instanceId": {
+                  "type": "string"
+                },
+                "roundName": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "DISPUTE",
+                    "LOBBY_REQUIRED"
+                  ]
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Assignments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "instanceId",
+                "state",
+                "revision",
+                "assignedAt",
+                "busyStart",
+                "busyEnd"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "instanceId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer"
+                },
+                "assignedAt": {
+                  "type": "string"
+                },
+                "busyStart": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "busyEnd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Shifts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "gameModeId",
+                "status",
+                "slotTime",
+                "rosterLockDeadline",
+                "capacityTeams",
+                "queueId",
+                "readyTeams",
+                "formingTeams",
+                "eligibilityVerified",
+                "canAccept"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "gameModeId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "slotTime": {
+                  "type": "string"
+                },
+                "rosterLockDeadline": {
+                  "type": "string"
+                },
+                "capacityTeams": {
+                  "type": "integer"
+                },
+                "queueId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "readyTeams": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "formingTeams": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "eligibilityVerified": {
+                  "const": false
+                },
+                "canAccept": {
+                  "const": false
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "Br": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matchId",
+          "state",
+          "scoringReady",
+          "canSubmit",
+          "items"
+        ],
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "scoringReady": {
+            "const": false
+          },
+          "canSubmit": {
+            "const": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "squadId",
+                "squadName",
+                "rank",
+                "storedScore",
+                "result",
+                "kills",
+                "rankPoints",
+                "killPoints",
+                "penaltyPoints",
+                "totalPoints"
+              ],
+              "properties": {
+                "squadId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "squadName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rank": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "storedScore": {
+                  "type": "integer"
+                },
+                "result": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kills": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rankPoints": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "killPoints": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "penaltyPoints": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totalPoints": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "CheckinStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "$ref": "./local-attendance.json#/components/schemas/Policy"
+          },
+          "grace_ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "instance_status": {
+            "type": "string"
+          },
+          "no_show_authorized": {
+            "const": false
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 1280,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "roster_member_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "entry_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "phase": {
+                  "enum": [
+                    "NOT_OPEN",
+                    "AWAITING_CHECK_IN",
+                    "MISSING",
+                    "GRACE_EXPIRED",
+                    "CHECKED_IN"
+                  ]
+                },
+                "check_in": {
+                  "oneOf": [
+                    {
+                      "$ref": "./local-attendance.json#/components/schemas/Receipt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contacts": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "./local-attendance.json#/components/schemas/Contact"
+                  }
+                }
+              },
+              "required": [
+                "roster_member_id",
+                "entry_id",
+                "phase",
+                "check_in",
+                "contacts"
+              ]
+            }
+          },
+          "teams": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "checkedInCount",
+                "totalMembers",
+                "members"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "checkedInCount": {
+                  "type": "integer"
+                },
+                "totalMembers": {
+                  "type": "integer"
+                },
+                "members": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "name",
+                      "uid",
+                      "isCaptain",
+                      "isCheckedIn",
+                      "checkinTime"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "uid": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "isCaptain": {
+                        "type": "boolean"
+                      },
+                      "isCheckedIn": {
+                        "type": "boolean"
+                      },
+                      "checkinTime": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "instance_id",
+          "policy",
+          "grace_ends_at",
+          "instance_status",
+          "no_show_authorized",
+          "items",
+          "teams"
+        ]
+      }
+    }
+  }
+}

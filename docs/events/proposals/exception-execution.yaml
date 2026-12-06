@@ -1,0 +1,13 @@
+status: draft-local
+review: CCR-028-postgres-exception-adapters
+events:
+  EXCEPTION_SETTLED:
+    version: 1
+    aggregate: EXCEPTION_FUND
+    payload: [instance_id, outcome_id, proof_hash]
+    semantics: Committed exact sandbox journals, immutable Wallet proof and unplayed terminal owner effects; never a played win or real-money payout.
+  OBLIGATION_COMPENSATED:
+    version: 1
+    aggregate: PENALTY_OBLIGATION
+    payload: [obligation_id, decision_id]
+    semantics: Immutable full additional-obligation waiver with original paid refund/unpaid write-off; not fee/prize/result reversal.

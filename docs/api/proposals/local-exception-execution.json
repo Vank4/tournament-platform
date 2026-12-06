@@ -1,0 +1,6 @@
+{
+  "openapi":"3.1.0",
+  "info":{"title":"CCR-027 internal exception execution policy; no payout HTTP route","version":"0.1.0-draft-local"},
+  "paths":{},
+  "components":{"schemas":{"FinalityPolicy":{"type":"object","additionalProperties":false,"required":["policy_version","appeal_window_seconds","starts_at"],"properties":{"policy_version":{"type":"string","minLength":1,"maxLength":128},"appeal_window_seconds":{"type":"integer","const":86400},"starts_at":{"type":"string","const":"DECISION_NOTIFICATION_DELIVERED"}}}}}
+}

@@ -1,0 +1,681 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Funded post-execution compensation",
+    "version": "0.1.0-draft-local",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/finance/exception-cases/{id}/compensation-plan": {
+      "post": {
+        "operationId": "proposePostCompensation",
+        "summary": "Derive source-bound full additional-obligation compensation plan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "No automatic payout; replay can return existing immutable compensation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "source_hash",
+                            "refund_v",
+                            "funded"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "funded": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "status",
+                            "source_hash"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "const": "APPROVED"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "status",
+                            "obligation_id"
+                          ],
+                          "properties": {
+                            "status": {
+                              "const": "FINANCE_ATTENTION"
+                            },
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "obligation_id",
+                            "plan_id",
+                            "case_id",
+                            "refund_v",
+                            "journal_id",
+                            "source_hash",
+                            "original_proof_hash",
+                            "correction_proof_hash",
+                            "status"
+                          ],
+                          "properties": {
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "case_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "journal_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "original_proof_hash": {
+                              "type": "string"
+                            },
+                            "correction_proof_hash": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "const": "COMPENSATED"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown fields/query/invalid key"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Independent FINANCE + MODERATION + TO MFA required"
+          },
+          "404": {
+            "description": "Unknown plan"
+          },
+          "409": {
+            "description": "Source/idempotency conflict"
+          },
+          "422": {
+            "description": "Genuine reviewed source or approved plan missing"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/admin/finance/compensation-plans/{id}/approve": {
+      "post": {
+        "operationId": "approvePostCompensation",
+        "summary": "Independent finance checker approves exact original source",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "No automatic payout; replay can return existing immutable compensation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "source_hash",
+                            "refund_v",
+                            "funded"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "funded": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "status",
+                            "source_hash"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "const": "APPROVED"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "status",
+                            "obligation_id"
+                          ],
+                          "properties": {
+                            "status": {
+                              "const": "FINANCE_ATTENTION"
+                            },
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "obligation_id",
+                            "plan_id",
+                            "case_id",
+                            "refund_v",
+                            "journal_id",
+                            "source_hash",
+                            "original_proof_hash",
+                            "correction_proof_hash",
+                            "status"
+                          ],
+                          "properties": {
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "case_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "journal_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "original_proof_hash": {
+                              "type": "string"
+                            },
+                            "correction_proof_hash": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "const": "COMPENSATED"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown fields/query/invalid key"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Independent FINANCE + MODERATION + TO MFA required"
+          },
+          "404": {
+            "description": "Unknown plan"
+          },
+          "409": {
+            "description": "Source/idempotency conflict"
+          },
+          "422": {
+            "description": "Genuine reviewed source or approved plan missing"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/admin/finance/compensation-plans/{id}/execute": {
+      "post": {
+        "operationId": "executePostCompensation",
+        "summary": "Funded sandbox refund, immutable journal/reconciliation; insufficient funds create attention",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "No automatic payout; replay can return existing immutable compensation receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "source_hash",
+                            "refund_v",
+                            "funded"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "funded": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "plan_id",
+                            "status",
+                            "source_hash"
+                          ],
+                          "properties": {
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "const": "APPROVED"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "status",
+                            "obligation_id"
+                          ],
+                          "properties": {
+                            "status": {
+                              "const": "FINANCE_ATTENTION"
+                            },
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "obligation_id",
+                            "plan_id",
+                            "case_id",
+                            "refund_v",
+                            "journal_id",
+                            "source_hash",
+                            "original_proof_hash",
+                            "correction_proof_hash",
+                            "status"
+                          ],
+                          "properties": {
+                            "obligation_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "plan_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "case_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "refund_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "journal_id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source_hash": {
+                              "type": "string"
+                            },
+                            "original_proof_hash": {
+                              "type": "string"
+                            },
+                            "correction_proof_hash": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "const": "COMPENSATED"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown fields/query/invalid key"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Independent FINANCE + MODERATION + TO MFA required"
+          },
+          "404": {
+            "description": "Unknown plan"
+          },
+          "409": {
+            "description": "Source/idempotency conflict"
+          },
+          "422": {
+            "description": "Genuine reviewed source or approved plan missing"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

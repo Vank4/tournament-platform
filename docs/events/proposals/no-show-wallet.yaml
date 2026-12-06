@@ -1,0 +1,25 @@
+status: draft-local-no-full-tournament-finality-consumers-activated
+review: CCR-025-no-show-wallet
+events:
+  SANDBOX_NO_SHOW_SETTLED:
+    version: 1
+    aggregate_type: NO_SHOW_SETTLEMENT
+    aggregate_version: 1
+    payload: [settlement_id, instance_id]
+  NO_SHOW_FINANCE_ATTENTION:
+    version: 1
+    aggregate_type: NO_SHOW_FINANCE_ATTENTION
+    aggregate_version: 1
+    payload: [settlement_id]
+  PENALTY_OBLIGATION_CREATED:
+    version: 1
+    aggregate_type: PENALTY_OBLIGATION
+    aggregate_version: 1
+    payload: [obligation_id]
+  TOURNAMENT_PARTICIPATION_RESTRICTED:
+    version: 1
+    aggregate_type: NO_SHOW_RESTRICTION
+    aggregate_version: 1
+    payload: [obligation_id]
+privacy: No private outcome source, member identity, balance, evidence or rationale in generic events.
+semantics: Posting is not full collection or tournament finality. Obligation is not account ban. Owner opt-in payments remain separate and are not auto-debited by Finance.

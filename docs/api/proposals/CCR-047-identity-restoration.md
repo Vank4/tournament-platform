@@ -1,0 +1,9 @@
+# CCR-047 — Identity-owned, provenance-bound account restoration
+
+Draft/local, 04/11/2026. Identity owns sanction status effects and restoration. New account sanctions record previous/applied status and exact account versions through an Identity application port; applying a temporary sanction never weakens an existing permanent ban. Actor/subject identities lock in sorted order before Moderation case/sanction locks.
+
+Revoking an appeal records the Moderation decision only; it never sets account ACTIVE. Staff may intake an account-sanction appeal through POST `/admin/moderation/account-sanctions/{id}/appeal-intake` with private `statement`, MODERATION/MFA and Idempotency-Key, within the original appeal deadline. This is staff intake evidence, not a claim that a banned subject authenticated or a provider verified them. Existing independent appeal adjudication supplies the REVOKED source.
+
+POST `/admin/identity/restorations` accepts `appeal_id,reason`; POST `/admin/identity/restorations/{id}/approve` accepts an empty body. Both require independent MODERATION staff and fresh MFA, explicit idempotency and current source. Maker/checker differ; subject/original issuer cannot approve their own account restoration. Identity requires a continuous recorded sanction-status version chain rooted in ACTIVE, a current blocked account matching the chain, and no other current account-wide sanctions/restrictions. Untracked legacy/manual status changes remain source-gated; no backfill or inferred ACTIVE default.
+
+Approval atomically appends a restoration fact, sets ACTIVE through Identity, revokes all subject sessions and writes Audit. Original sanctions/appeal evidence/status effects remain historical; no other sanction is revoked. Source changes, concurrent sanctions, stale proposals, missing provenance or Audit failure prevent/roll back activation. This does not enable financial eligibility, GameAccount verification or provider checks.

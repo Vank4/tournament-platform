@@ -1,0 +1,1349 @@
+{
+  "note": "Static controller metadata only; catalogued/excluded/quarantined shapes are NOT proof of authorization, readiness or rollout. No providers instantiated, no database connection.",
+  "counts": {
+    "http_operations": 191,
+    "catalogued": 191,
+    "uncatalogued": 0,
+    "excluded_http_operations": 51,
+    "quarantined_legacy_http_operations": 38
+  },
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/admin/auth/step-up",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/gates",
+      "controller": "ComplianceController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/gates",
+      "controller": "ComplianceController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/launch-checklist",
+      "controller": "ComplianceController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/payouts",
+      "controller": "ComplianceController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/publishers",
+      "controller": "ComplianceController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/queue-terms",
+      "controller": "ReviewedRegistrationPolicyController",
+      "status": "local-experimental",
+      "source": "proposals/local-reviewed-registration.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/compliance/tax-assessment",
+      "controller": "ComplianceController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/compliance/tax-assessment/:entitlementId",
+      "controller": "ComplianceController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/dashboard/overview-metrics",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns",
+      "controller": "EventEngineController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/:id/activate",
+      "controller": "EventEngineController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/:id/end",
+      "controller": "EventEngineController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/campaigns/:id/publish",
+      "controller": "EventEngineController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/evaluate-progress",
+      "controller": "EventEngineController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/events/templates",
+      "controller": "EventEngineController",
+      "status": "local-experimental",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/compensation-plans/:id/approve",
+      "controller": "PostCompensationController",
+      "status": "local-experimental",
+      "source": "proposals/local-post-compensation.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/compensation-plans/:id/execute",
+      "controller": "PostCompensationController",
+      "status": "local-experimental",
+      "source": "proposals/local-post-compensation.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/exception-cases/:id/compensation-plan",
+      "controller": "PostCompensationController",
+      "status": "local-experimental",
+      "source": "proposals/local-post-compensation.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/finance/ledger-entries",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/:id/approve",
+      "controller": "PaidCorrectionPlanController",
+      "status": "local-experimental",
+      "source": "proposals/local-paid-correction-budget.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/:id/execute",
+      "controller": "PaidCorrectionPlanController",
+      "status": "local-experimental",
+      "source": "proposals/local-paid-correction-execution.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-correction-plans/:id/release",
+      "controller": "PaidCorrectionPlanController",
+      "status": "local-experimental",
+      "source": "proposals/local-paid-correction-budget.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/finance/result-corrections/:id/assessment",
+      "controller": "PaidResultAssessmentController",
+      "status": "local-experimental",
+      "source": "proposals/local-paid-result-assessment.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/finance/result-corrections/:id/plans",
+      "controller": "PaidCorrectionPlanController",
+      "status": "local-experimental",
+      "source": "proposals/local-paid-correction-budget.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/games/:id/modes",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/leaderboards",
+      "controller": "LeaderboardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/leaderboards/:leaderboardId/rebuild",
+      "controller": "LeaderboardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/absence-reviews/:id/financial-review-cases",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/appeals/:appealId/resolve",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/cases",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/moderation/exception-cases",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-discovery.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-cases/:id/proposals",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-proposals/:id/approve",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/exception-sources/:id/revocation-cases",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/moderation/reports",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/sanctions",
+      "controller": "ModerationController",
+      "status": "local-experimental",
+      "source": "proposals/local-participation-restrictions.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/sanctions/:sanctionId/approve-ban",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/tournaments/:id/clearance-cases",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/moderation/violations",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/applications",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/applications/:id/qualification-attempts",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/applications/:id/review",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/auth/step-up",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/policies",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/policies",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operator/qualification-policies",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operator/qualification-policies",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/operators",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operators/assignments",
+      "controller": "OperatorReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-assignment-hardening.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/operators/assignments/:assignmentId/complete",
+      "controller": "OperatorReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-assignment-hardening.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/rules/drafts",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/rules/drafts",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/rules/drafts/:id",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/rules/drafts/:id/publish",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/rules/versions",
+      "controller": "LocalAdminRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-admin-rules.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/activate",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/close",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/finalize",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/freeze",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/grant-rewards",
+      "controller": "SeasonalRewardController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/:seasonId/reward-fund/estimate",
+      "controller": "SeasonalRewardController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/match-outcome",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-walkover-distribution.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/seasons/tournament-outcome",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-walkover-distribution.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/staff/auth/step-up",
+      "controller": "LocalStaffController",
+      "status": "local-experimental",
+      "source": "proposals/local-assignment-hardening.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/evaluate-windows",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances/:id/absence-reviews/:review",
+      "controller": "AbsenceReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/absence-reviews/:review/confirm",
+      "controller": "AbsenceReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/cancel",
+      "controller": "RegistrationLifecycleController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/complete",
+      "controller": "RegistrationLifecycleController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/final-lock",
+      "controller": "RegistrationLifecycleController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/finalize",
+      "controller": "RegistrationLifecycleController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:id/spawn-next",
+      "controller": "RegistrationLifecycleController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:instanceId/approve",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration-lifecycle.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:instanceId/capture-revenue",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:instanceId/finalize-check-in",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/instances/:instanceId/finalize-settlement",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/instances/:instanceId/reconcile-fund",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/:id/br-placements/finalize",
+      "controller": "BattleRoyaleResultController",
+      "status": "local-experimental",
+      "source": "proposals/local-battle-royale-results.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/:id/br-placements/review",
+      "controller": "BattleRoyaleResultController",
+      "status": "local-experimental",
+      "source": "proposals/local-battle-royale-results.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/:id/corrections",
+      "controller": "ResultCorrectionController",
+      "status": "local-experimental",
+      "source": "proposals/local-result-corrections.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/:matchId/finalize-result",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-final-result-effects.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/matches/:matchId/resolve-dispute",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/registration-policies",
+      "controller": "ReviewedRegistrationPolicyController",
+      "status": "local-experimental",
+      "source": "proposals/local-reviewed-registration.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/tournaments/registration-policies/:id",
+      "controller": "ReviewedRegistrationPolicyController",
+      "status": "local-experimental",
+      "source": "proposals/local-reviewed-registration.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/registration-policies/:id/approve",
+      "controller": "ReviewedRegistrationPolicyController",
+      "status": "local-experimental",
+      "source": "proposals/local-reviewed-registration.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/tournaments/result-corrections/:id/approve",
+      "controller": "ResultCorrectionController",
+      "status": "local-experimental",
+      "source": "proposals/local-result-corrections.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/:id",
+      "controller": "SandboxSettlementController",
+      "status": "local-experimental",
+      "source": "proposals/local-sandbox-settlement.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/allocate",
+      "controller": "SandboxSettlementController",
+      "status": "local-experimental",
+      "source": "proposals/local-sandbox-settlement.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/capture",
+      "controller": "SandboxSettlementController",
+      "status": "local-experimental",
+      "source": "proposals/local-sandbox-settlement.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/:id/no-show",
+      "controller": "NoShowWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-no-show-wallet.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/no-show/reconcile",
+      "controller": "NoShowWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-no-show-wallet.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/no-show/settle",
+      "controller": "NoShowWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-no-show-wallet.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/reconcile",
+      "controller": "SandboxSettlementController",
+      "status": "local-experimental",
+      "source": "proposals/local-sandbox-settlement.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/settle",
+      "controller": "SandboxSettlementController",
+      "status": "local-experimental",
+      "source": "proposals/local-sandbox-settlement.json"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/wallet/sandbox/tournaments/:id/walkover-distribution",
+      "controller": "WalkoverDistributionController",
+      "status": "local-experimental",
+      "source": "proposals/local-walkover-distribution.json"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/wallet/sandbox/tournaments/:id/walkover-distribution",
+      "controller": "WalkoverDistributionController",
+      "status": "local-experimental",
+      "source": "proposals/local-walkover-distribution.json"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout-all",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/resend-verification",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/verify-email",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/compliance/webhooks/payment",
+      "controller": "ComplianceController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "GET",
+      "path": "/events/:campaignId/progress",
+      "controller": "EventEngineController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/events/:campaignId/rewards/:rewardId/claim",
+      "controller": "EventEngineController",
+      "status": "excluded",
+      "source": "proposals/local-privileged-admin.json"
+    },
+    {
+      "method": "GET",
+      "path": "/events/active",
+      "controller": "EventEngineController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/exception-cases/:id",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "GET",
+      "path": "/exception-cases/:id/evidence",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-discovery.json"
+    },
+    {
+      "method": "POST",
+      "path": "/exception-cases/:id/evidence",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "GET",
+      "path": "/games",
+      "controller": "LocalGameAccountController",
+      "status": "local-experimental",
+      "source": "proposals/local-game-accounts.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:id/modes",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "controller": "HealthController",
+      "status": "approved-bootstrap",
+      "source": "openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboards/:leaderboardId",
+      "controller": "LeaderboardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboards/:leaderboardId/me",
+      "controller": "LeaderboardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/live",
+      "controller": "ReadinessController",
+      "status": "approved-bootstrap",
+      "source": "openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/moderation/appeals",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/moderation/my-sanctions",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/moderation/reports",
+      "controller": "ModerationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/notification/providers/:provider/delivery",
+      "controller": "ProviderDeliveryController",
+      "status": "excluded",
+      "source": "proposals/local-notification-callback.json"
+    },
+    {
+      "method": "POST",
+      "path": "/operator/applications",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/application",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/operator/me/application/withdraw",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/assignments",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/attention-queue",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/overview-kpis",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/profile",
+      "controller": "LocalOperatorController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-onboarding.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/me/qualifications",
+      "controller": "LocalQualificationController",
+      "status": "local-experimental",
+      "source": "proposals/local-operator-qualification.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/open-shifts",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/:id/absence-evidence/:roster",
+      "controller": "AbsenceReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/:id/absence-reviews",
+      "controller": "AbsenceReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/:id/absence-reviews",
+      "controller": "AbsenceReviewController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/:id/attendance",
+      "controller": "TournamentAttendanceController",
+      "status": "local-experimental",
+      "source": "proposals/local-attendance.json"
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/:id/attendance/contacts",
+      "controller": "TournamentAttendanceController",
+      "status": "local-experimental",
+      "source": "proposals/local-attendance.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/:id/no-show-outcome",
+      "controller": "NoShowOutcomeController",
+      "status": "local-experimental",
+      "source": "proposals/local-no-show-outcome.json"
+    },
+    {
+      "method": "POST",
+      "path": "/operator/tournaments/instances/:id/no-show-outcome",
+      "controller": "NoShowOutcomeController",
+      "status": "local-experimental",
+      "source": "proposals/local-no-show-outcome.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operator/tournaments/instances/:id/readiness-attention",
+      "controller": "TournamentReadinessController",
+      "status": "local-experimental",
+      "source": "proposals/local-readiness.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operators/:operatorId/reputation",
+      "controller": "OperatorReviewController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/operators/:operatorId/reviews",
+      "controller": "OperatorReviewController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/queues/:queueId/teams",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-tournament-reads.json"
+    },
+    {
+      "method": "POST",
+      "path": "/queues/:queueId/teams",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-registration.json"
+    },
+    {
+      "method": "POST",
+      "path": "/queues/:queueId/terms/acceptances",
+      "controller": "QueueTermsController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration.json"
+    },
+    {
+      "method": "GET",
+      "path": "/ready",
+      "controller": "ReadinessController",
+      "status": "approved-bootstrap",
+      "source": "openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/rules",
+      "controller": "LocalRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-rules.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/:seasonId",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/:seasonId/stats/me",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/seasons/active",
+      "controller": "SeasonController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/slots/:slotId/active-queue",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-tournament-reads.json"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/:teamId/join",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-registration.json"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/:teamId/leave",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-reviewed-registration.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-tournament-reads.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/entries/:entryId/check-in",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/:id/attendance",
+      "controller": "TournamentAttendanceController",
+      "status": "local-experimental",
+      "source": "proposals/local-attendance.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/:id/attendance/check-in",
+      "controller": "TournamentAttendanceController",
+      "status": "local-experimental",
+      "source": "proposals/local-attendance.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/:id/checkin-status",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-backoffice-queries.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/:id/readiness",
+      "controller": "TournamentReadinessController",
+      "status": "local-experimental",
+      "source": "proposals/local-readiness.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/:id/readiness/responses",
+      "controller": "TournamentReadinessController",
+      "status": "local-experimental",
+      "source": "proposals/local-readiness.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/:instanceId/bracket",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-tournament-reads.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/instances/:instanceId/operator-review",
+      "controller": "OperatorReviewController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/instances/:instanceId/settlement-summary",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/:id/br-placements",
+      "controller": "BackofficeQueryController",
+      "status": "local-experimental",
+      "source": "proposals/local-battle-royale-results.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/:id/br-placements",
+      "controller": "BattleRoyaleResultController",
+      "status": "local-experimental",
+      "source": "proposals/local-battle-royale-results.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/:id/br-placements/submit",
+      "controller": "BattleRoyaleResultController",
+      "status": "local-experimental",
+      "source": "proposals/local-battle-royale-results.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/:matchId",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-tournament-reads.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/:matchId/dispute",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/:matchId/ready",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/matches/:matchId/room",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "PATCH",
+      "path": "/tournaments/matches/:matchId/room",
+      "controller": "TournamentRegistrationController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "POST",
+      "path": "/tournaments/matches/:matchId/submit-result",
+      "controller": "TournamentRegistrationController",
+      "status": "local-experimental",
+      "source": "proposals/local-final-result-effects.json"
+    },
+    {
+      "method": "GET",
+      "path": "/tournaments/queues/:queueId/terms",
+      "controller": "QueueTermsController",
+      "status": "local-experimental",
+      "source": "proposals/local-registration.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/:userId/prestige",
+      "controller": "SeasonalRewardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me",
+      "controller": "LocalAuthController",
+      "status": "local-experimental",
+      "source": "proposals/local-auth.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/absence-reviews/:id/appeal",
+      "controller": "ExceptionCaseController",
+      "status": "local-experimental",
+      "source": "proposals/local-exception-workflow.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/competitive-results",
+      "controller": "CanonicalStatisticsController",
+      "status": "local-experimental",
+      "source": "proposals/local-final-result-effects.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/critical-notifications",
+      "controller": "CriticalInboxController",
+      "status": "local-experimental",
+      "source": "proposals/local-absence-review.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/game-accounts",
+      "controller": "LocalGameAccountController",
+      "status": "local-experimental",
+      "source": "proposals/local-game-accounts.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/game-accounts",
+      "controller": "LocalGameAccountController",
+      "status": "local-experimental",
+      "source": "proposals/local-game-accounts.yaml"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/me/game-accounts/:id",
+      "controller": "LocalGameAccountController",
+      "status": "local-experimental",
+      "source": "proposals/local-game-accounts.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/participation-restrictions",
+      "controller": "ParticipationRestrictionsController",
+      "status": "local-experimental",
+      "source": "proposals/local-participation-restrictions.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/penalty-obligations",
+      "controller": "ParticipationRestrictionsController",
+      "status": "local-experimental",
+      "source": "proposals/local-participation-restrictions.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/penalty-obligations/:id",
+      "controller": "ParticipationRestrictionsController",
+      "status": "local-experimental",
+      "source": "proposals/local-participation-restrictions.json"
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/penalty-obligations/:id/payments",
+      "controller": "ParticipationRestrictionsController",
+      "status": "local-experimental",
+      "source": "proposals/local-participation-restrictions.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/prestige",
+      "controller": "SeasonalRewardController",
+      "status": "excluded",
+      "source": "proposals/local-legacy-quarantined.json"
+    },
+    {
+      "method": "GET",
+      "path": "/users/me/rule-acceptances",
+      "controller": "LocalRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-rules.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/users/me/rule-acceptances",
+      "controller": "LocalRulesController",
+      "status": "local-experimental",
+      "source": "proposals/local-rules.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/wallet",
+      "controller": "LocalWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-fake-wallet.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/wallet",
+      "controller": "LocalWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-fake-wallet.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/wallet/ledger",
+      "controller": "LocalWalletController",
+      "status": "local-experimental",
+      "source": "proposals/local-fake-wallet.yaml"
+    }
+  ]
+}

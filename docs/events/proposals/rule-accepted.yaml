@@ -1,0 +1,15 @@
+status: draft-not-activated
+source: Backend Work Package v2.2 section 7.3
+event_type: RULE_ACCEPTED
+event_version: 1
+aggregate_type: USER
+description: Internal producer implemented; consumer activation and public envelope migration require co-review.
+payload:
+  required: [rule_type, rule_version, content_hash, accepted_at]
+  properties:
+    rule_type: { type: string, enum: [COMMUNITY_RULES, PLAYER_CODE_OF_CONDUCT, OPERATOR_CODE_OF_CONDUCT] }
+    rule_version: { type: string }
+    content_hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+    accepted_at: { type: string, format: date-time }
+privacy: No email, password, token or legal-document content in payload.
+actor: Authenticated USER equals aggregate_id; public actor envelope field remains pending registry migration.

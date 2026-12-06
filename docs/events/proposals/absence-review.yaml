@@ -1,0 +1,25 @@
+status: draft-local-no-result-finance-consumers-activated
+review: CCR-023-no-show-review
+events:
+  CRITICAL_NOTIFICATION_REQUESTED:
+    version: 1
+    aggregate_type: CRITICAL_NOTIFICATION
+    aggregate_version: 1
+    payload: [intent_id]
+  CRITICAL_NOTIFICATION_DELIVERY_RECORDED:
+    version: 1
+    aggregate_type: CRITICAL_DELIVERY
+    aggregate_version: 1
+    payload: [intent_id]
+  ABSENCE_REVIEW_PROPOSED:
+    version: 1
+    aggregate_type: ABSENCE_REVIEW
+    aggregate_version: 1
+    payload: [review_id]
+  ABSENCE_REVIEW_CONFIRMED:
+    version: 1
+    aggregate_type: ABSENCE_CONFIRMATION
+    aggregate_version: 1
+    payload: [review_id]
+privacy: No notes, rationale, identity, delivery provider payload or private evidence in generic events.
+semantics: Request is not delivery. Delivery recorded can be FAILED. Private IN_APP delivery means committed inbox, not read/device presence. Confirmation never authorizes result/Wallet effects directly.

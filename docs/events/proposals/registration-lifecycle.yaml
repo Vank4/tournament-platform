@@ -1,0 +1,37 @@
+status: draft-local-not-consumer-approved
+review: CCR-017-registration-lifecycle
+source: Tournament_Platform_System_Specification_v2.5.md
+description: Producers commit with lifecycle receipts and Audit. This proposal does not authorize consumer transport, paid settlement, automatic sanctions, financial distribution or opening admission.
+events:
+  INSTANCE_CAPACITY_FILLED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, queue_id, child_instance_id, child_queue_id, can_register]
+  TOURNAMENT_APPROVED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, status, revision]
+  ROSTER_LOCKED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, status, format, entries, roster_members, revision]
+  READINESS_REQUESTED:
+    version: 1
+    aggregate: TOURNAMENT_READINESS
+    payload: [instance_id, roster_member_ids]
+    boundary: Request only. No attendance, no-show, DQ or penalty inferred.
+  TOURNAMENT_CANCELLED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, status, refunded_holds, reason_code, revision]
+  TOURNAMENT_FINALIZED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, status, result_set_hash, revision]
+    boundary: Immutable competitive result set, NOT paid financial finality.
+  TOURNAMENT_COMPLETED:
+    version: 1
+    aggregate: TOURNAMENT_INSTANCE
+    payload: [instance_id, status, result_set_hash, revision]
+privacy: Private resource-authorized consumers only. Never UID, IGN, email, credentials, legal text or private evidence. IDs are not public broadcast permission.
+delivery: Existing internal outbox envelope; migration to approved shared envelope, resource authorization and consumer deduplication require co-review.

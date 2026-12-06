@@ -1,0 +1,11 @@
+status: draft-local-producer
+source: CCR-036
+event_type: POST_EXECUTION_COMPENSATED
+event_version: 1
+aggregate_type: POST_EXECUTION_COMPENSATION
+description: Private source-refetch notice after committed compensation. Never a payout instruction or evidence of delivery/finality by itself.
+payload:
+  required: [obligation_id, plan_id]
+  properties:
+    obligation_id: {type: string, format: uuid}
+    plan_id: {type: string, format: uuid}

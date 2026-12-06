@@ -1,0 +1,13 @@
+# CCR-036 — Funded post-execution additional-obligation compensation
+
+Draft/local sandbox, no external payment. Original settlement, awards, result, liability and payment history stay immutable. A resolved independent APPEAL/REOPEN case with `WAIVE_ADDITIONAL_OBLIGATION` and `REOPEN_REQUIRED` may produce a separate financial plan. REOPEN now accepts that action through existing case maker/checker, not a caller amount or generic financial-review flag.
+
+Wallet derives full original paid additional obligation from verified ordered journals. Post-execution obligations must already be fully collected; partial unpaid source cannot certify prior finality. The platform portion of the original instance funds refund of paid base; the original retained penalty-surplus account funds refund of paid surplus. Never claw back other players' awards, debit unrelated users, seed money or spend a receivable. Insufficient actual available funding returns attention, without a journal. No fee/prize/result reversal authority is inferred.
+
+Three commands: `POST /admin/finance/exception-cases/{id}/compensation-plan`, `POST /admin/finance/compensation-plans/{id}/approve`, `POST /admin/finance/compensation-plans/{id}/execute`; empty bodies, explicit idempotency key, FINANCE + MODERATION + TOURNAMENT_OPERATIONS and fresh MFA. Creator/checker distinct; neither original reviewers, participant nor assigned Operator. Approval binds exact plan/source hash; execute rechecks current evidence/revocation, original receipt, committed payment journals and funding under identity → instance → sorted Wallet locks. Plans/approvals/execution and reconciliations append-only. Public Moderation port owns case-source authorization.
+
+One obligation can have only one compensating refund. Stable journal `EX_POST_WAIVER:<obligation>`, exact source-derived debits/credit, nonnegative fund balances and unique immutable receipt. Retry verifies the committed journal and current source; no duplicate credit. Historical financial finality is retained as historical; the correction proof is separate. Unsupported result-based prize redistribution or clearance revocation remains financial attention until its own funded source plan exists.
+
+Discovery and execution do not require enabling a PUSH provider. A successful real positive no-show/financial chain still requires genuine provider-backed source evidence; tests must not seed positive fake PF/PUSH/finality to claim certification.
+
+Execution writes a source-refetch `POST_EXECUTION_COMPENSATED` outbox record in the same transaction, following its draft event proposal. No amount, user identity, private evidence or payout instruction is carried in that notification.

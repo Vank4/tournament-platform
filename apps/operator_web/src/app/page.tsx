@@ -1,37 +1,45 @@
-const services = [
-  ['API', 'Health contract ready'],
-  ['Worker', 'Bootstrap ready'],
-  ['Realtime', 'Gateway ready'],
-] as const;
+'use client';
 
-export default function OperatorFoundationPage() {
+import React, { useState } from 'react';
+import { OperatorShell, OperatorNavTab } from '../components/layout/OperatorShell';
+import { OverviewTab } from '../components/dashboard/OverviewTab';
+import { OperationsConsole } from '../components/operations/OperationsConsole';
+import { AssignmentsTab } from '../components/assignments/AssignmentsTab';
+import { AvailabilityTab } from '../components/availability/AvailabilityTab';
+import { OperatorReputationTab } from '../components/reputation/OperatorReputationTab';
+import { ToastProvider } from '../components/common/ToastProvider';
+
+export default function OperatorPage() {
+  const [activeTab, setActiveTab] = useState<OperatorNavTab>('dashboard');
+
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <span className="eyebrow">MISSION CONTROL</span>
-          <h1>Operator Foundation</h1>
-        </div>
-        <span className="status"><i /> VSL-00</span>
-      </header>
-
-      <section className="grid" aria-label="Trạng thái dịch vụ">
-        {services.map(([name, detail]) => (
-          <article className="service-card" key={name}>
-            <span>{name}</span>
-            <strong>{detail}</strong>
-          </article>
-        ))}
-      </section>
-
-      <section className="notice">
-        <span className="notice-icon">01</span>
-        <div>
-          <h2>Không có attention item</h2>
-          <p>Dashboard nghiệp vụ sẽ được bổ sung theo vertical slice và contract đã duyệt.</p>
-        </div>
-      </section>
-    </main>
+    <ToastProvider>
+      <OperatorShell activeTab={activeTab} onTabChange={setActiveTab}>
+        {(currentTab) => (
+          <div key={currentTab} className="tab-content-enter">
+            {(() => {
+              switch (currentTab) {
+                case 'operations':
+                  return <OperationsConsole />;
+                case 'assignments':
+                  return <AssignmentsTab onOpenShift={() => setActiveTab('operations')} />;
+                case 'availability':
+                  return <AvailabilityTab />;
+                case 'reputation':
+                  return <OperatorReputationTab />;
+                case 'dashboard':
+                default:
+                  return (
+                    <OverviewTab
+                      onOpenOperations={() => setActiveTab('operations')}
+                    />
+                  );
+              }
+            })()}
+          </div>
+        )}
+      </OperatorShell>
+    </ToastProvider>
   );
 }
 

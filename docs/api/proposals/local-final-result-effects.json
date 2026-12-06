@@ -1,0 +1,518 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Canonical head results and competitive facts",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-033. No caller-selected final winner, timer, season or penalty authority.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/tournaments/matches/{matchId}/submit-result": {
+      "post": {
+        "operationId": "submitReviewedHeadResult",
+        "summary": "Original captain, approved snapshotted policy, actual started match; matching reports become PROVISIONAL",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "claimed_winner_entry_id",
+                  "score_a",
+                  "score_b"
+                ],
+                "properties": {
+                  "claimed_winner_entry_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "score_a": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "score_b": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "evidence_urls": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "pattern": "^https://[^\\s]+$"
+                    }
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical data with no implicit payout/SeasonPoint authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "submissionId",
+                        "matchId",
+                        "submitterUserId",
+                        "matchState",
+                        "isMatching"
+                      ],
+                      "properties": {
+                        "submissionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "matchId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "submitterUserId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "matchState": {
+                          "enum": [
+                            "RESULT_PENDING",
+                            "PROVISIONAL",
+                            "DISPUTED",
+                            "FINAL"
+                          ]
+                        },
+                        "isMatching": {
+                          "type": "boolean"
+                        },
+                        "resultId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "disputeClosesAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown fields, invalid scores/identity/key"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Original captain/independent staff/MFA required"
+          },
+          "409": {
+            "description": "Immutable submission, source or active-match conflict"
+          },
+          "422": {
+            "description": "Original policy or matching finality source unavailable"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/matches/{matchId}/finalize-result": {
+      "post": {
+        "operationId": "finalizeReviewedHeadResult",
+        "summary": "Independent TOURNAMENT_OPERATIONS/MFA finalizes after exact original deadline and no disputes; effects are queued",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical data with no implicit payout/SeasonPoint authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "matchId",
+                        "resultId",
+                        "matchState",
+                        "winnerEntryId",
+                        "loserEntryId",
+                        "scoreA",
+                        "scoreB",
+                        "bracketAdvanced",
+                        "effectsPending"
+                      ],
+                      "properties": {
+                        "matchId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "resultId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "matchState": {
+                          "const": "FINAL"
+                        },
+                        "winnerEntryId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "loserEntryId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "scoreA": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000
+                        },
+                        "scoreB": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000
+                        },
+                        "bracketAdvanced": {
+                          "const": false
+                        },
+                        "effectsPending": {
+                          "const": true
+                        },
+                        "nextMatchId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "nextMatchSlot": {
+                          "enum": [
+                            "A",
+                            "B"
+                          ]
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown fields, invalid scores/identity/key"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Original captain/independent staff/MFA required"
+          },
+          "409": {
+            "description": "Immutable submission, source or active-match conflict"
+          },
+          "422": {
+            "description": "Original policy or matching finality source unavailable"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/users/me/competitive-results": {
+      "get": {
+        "operationId": "readOwnCanonicalCompetitiveResults",
+        "summary": "Own verified FINAL facts only; played wins/streak exclude BR and walkover; no SeasonPoint inference",
+        "responses": {
+          "200": {
+            "description": "Canonical data with no implicit payout/SeasonPoint authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "items",
+                        "season_points_ready"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "game_id",
+                              "mode_id",
+                              "played_matches",
+                              "wins",
+                              "losses",
+                              "br_sessions",
+                              "first_places",
+                              "average_br_placement",
+                              "max_win_streak",
+                              "current_win_streak"
+                            ],
+                            "properties": {
+                              "game_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "mode_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "played_matches": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "wins": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "losses": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "br_sessions": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "first_places": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "average_br_placement": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "max_win_streak": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "current_win_streak": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            }
+                          }
+                        },
+                        "season_points_ready": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No query parameters supported"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "HeadPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policy_version",
+          "dispute_seconds",
+          "evidence_source"
+        ],
+        "properties": {
+          "policy_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "dispute_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800
+          },
+          "evidence_source": {
+            "const": "DUAL_CAPTAIN_SUBMISSIONS"
+          }
+        }
+      }
+    }
+  }
+}

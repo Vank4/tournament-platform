@@ -1,0 +1,199 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local Rules Admin Experiment
+  version: 0.1.0-draft-local
+  description: CCR-008. Local-only RULES_ADMIN and fresh session-bound TOTP; not production staff authorization.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /admin/auth/step-up:
+    post:
+      operationId: localRulesAdminStepUp
+      summary: Verify TOTP for an existing privileged ACTIVE actor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: MFA proof stored on this session, expires after 15 minutes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: object
+                        required: [capability,verified_until]
+                        properties:
+                          capability: { type: string, const: RULES_ADMIN }
+                          verified_until: { type: string, format: date-time }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/rules/drafts:
+    get:
+      operationId: localAdminListRuleDrafts
+      summary: List at most 100 most recently updated drafts, including published copies
+      responses:
+        '200':
+          description: Draft list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Draft' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: localAdminCreateRuleDraft
+      summary: Create a draft without publishing or changing current rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DraftInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/rules/drafts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: localAdminUpdateRuleDraft
+      summary: Replace all editable fields if expected_revision matches; published drafts conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rule_type,rule_version,content,expected_revision]
+              properties:
+                rule_type: { $ref: '#/components/schemas/RuleType' }
+                rule_version: { type: string, minLength: 1, maxLength: 128 }
+                content: { $ref: '#/components/schemas/Content' }
+                expected_revision: { type: integer, minimum: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/rules/drafts/{id}/publish:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: localAdminPublishRuleDraft
+      summary: Publish immutable mandatory rules and audit atomically; same-draft retries safe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_revision,reason]
+              properties:
+                expected_revision: { type: integer, minimum: 1 }
+                reason: { type: string, minLength: 1, maxLength: 500, description: Review reason or change request; never credentials or sensitive personal data. }
+                effective_from: { type: string, format: date-time, description: Must include timezone and be future and strictly later than all published versions of this type; omit for database now. }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/rules/versions:
+    get:
+      operationId: localAdminListRuleVersions
+      summary: List newest 100 immutable published documents, including future-effective versions
+      responses:
+        '200':
+          description: Published documents; missing legacy text is explicit null
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items:
+                          type: object
+                          required: [rule_type,rule_version,content_hash,effective_from,required,content]
+                          properties:
+                            rule_type: { $ref: '#/components/schemas/RuleType' }
+                            rule_version: { type: string }
+                            content_hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+                            effective_from: { type: string, format: date-time }
+                            required: { type: boolean }
+                            content: { type: [string,'null'] }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: 400 invalid fields, 401 session, 403 staff or MFA, 404 disabled/missing, 409 conflict, 429 rate limit, 503 dependency, 500 sanitized internal error
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }
+    Draft:
+      description: Draft state; no-store
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data: { $ref: '#/components/schemas/Draft' }
+  schemas:
+    Envelope:
+      type: object
+      required: [success,data,meta]
+      properties:
+        success: { type: boolean, const: true }
+        data: {}
+        meta: { $ref: './local-auth.yaml#/components/schemas/Meta' }
+    RuleType:
+      type: string
+      enum: [COMMUNITY_RULES,PLAYER_CODE_OF_CONDUCT,OPERATOR_CODE_OF_CONDUCT]
+    Content:
+      type: string
+      minLength: 1
+      maxLength: 60000
+      description: Non-whitespace plain text; additional server UTF-8 byte limit 60000. No HTML/Markdown execution.
+      x-max-utf8-bytes: 60000
+    DraftInput:
+      type: object
+      additionalProperties: false
+      required: [rule_type,rule_version,content]
+      properties:
+        rule_type: { $ref: '#/components/schemas/RuleType' }
+        rule_version: { type: string, minLength: 1, maxLength: 128 }
+        content: { $ref: '#/components/schemas/Content' }
+    Draft:
+      type: object
+      required: [id,rule_type,rule_version,content,revision,published_at,effective_from,updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        rule_type: { $ref: '#/components/schemas/RuleType' }
+        rule_version: { type: string }
+        content: { $ref: '#/components/schemas/Content' }
+        revision: { type: integer, minimum: 1 }
+        published_at: { type: [string,'null'], format: date-time }
+        effective_from: { type: [string,'null'], format: date-time }
+        updated_at: { type: string, format: date-time }

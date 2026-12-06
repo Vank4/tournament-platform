@@ -1,0 +1,15 @@
+status: draft-local-no-consumers-activated
+review: CCR-022-attendance
+events:
+  TOURNAMENT_MEMBER_CHECKED_IN:
+    version: 1
+    aggregate_type: TOURNAMENT_ATTENDANCE
+    aggregate_version: 1
+    payload: [instance_id, roster_member_id]
+  TOURNAMENT_CONTACT_RECORDED:
+    version: 1
+    aggregate_type: TOURNAMENT_CONTACT
+    aggregate_version: 1
+    payload: [instance_id, roster_member_id, sequence]
+privacy: Private manual evidence note remains in Tournament storage only, never generic receipts/audit/outbox/notifications.
+semantics: Individual tournament check-in is not Match ready or verified game presence. Contact metadata is not verified delivery or fault. Grace expiry never implies no-show/DQ/debt.

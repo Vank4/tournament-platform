@@ -1,0 +1,7 @@
+# CCR-039 — Normalize tournament discovery and result read contracts
+
+Draft/local. Add central contracts for five existing GET routes: `/tournaments`, `/slots/{slotId}/active-queue`, `/queues/{queueId}/teams`, `/tournaments/instances/{instanceId}/bracket`, `/tournaments/matches/{matchId}`. Discovery is public, the other routes require a current session; none grants admission. Non-list filters/query parameters are rejected until explicitly supported. No secrets appear in these five responses; room credentials remain a separate authorized endpoint.
+
+Public discovery removes fabricated default fee/prize/capacity/time/5v5 labels. It returns actual configured instances only, raw canonical format code, decimal-string prizePool and entryFee (intentional precision fix; frontend must format rather than coerce money to Number), exact dates, bounded 500 rows; overflow returns 503, never a silently truncated list. A complete paginated discovery UI is a future version. `canRegister=false` states the actual HTTP gate.
+
+Queue team reads use the Team owner's public application port. Bracket and match participant projections use effective reviewed result scores/outcomes; immutable original evidence is not exposed. No generic object/any schema is used to claim unknown legacy routes complete. Other legacy routes remain uncatalogued until their precise fields, authorization and lifecycle semantics are reviewed.

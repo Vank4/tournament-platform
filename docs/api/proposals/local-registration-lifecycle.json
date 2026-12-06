@@ -1,0 +1,487 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Reviewed Registration Lifecycle (local)",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-017. No production approval. Create/join stays gated. No fee capture, automatic no-show or inherited legal approval. Paid completion needs a reviewed Wallet producer."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/tournaments/instances/{id}/approve": {
+      "post": {
+        "operationId": "localLifecycleApprove",
+        "summary": "Approve exact reviewed ready roster",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/instances/{id}/final-lock": {
+      "post": {
+        "operationId": "localLifecycleFinalLock",
+        "summary": "Lock immutable roster when database deadline is due",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/instances/{id}/cancel": {
+      "post": {
+        "operationId": "localLifecycleCancel",
+        "summary": "Cancel only before start/capture and refund original canonical holds",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/instances/{id}/finalize": {
+      "post": {
+        "operationId": "localLifecycleFinalize",
+        "summary": "Freeze a complete FINAL single-elimination result set after dispute closure",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS",
+          "FINANCE"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/instances/{id}/complete": {
+      "post": {
+        "operationId": "localLifecycleComplete",
+        "summary": "Complete only with canonical financial finality; paid completion remains blocked",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS",
+          "FINANCE"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/instances/{id}/spawn-next": {
+      "post": {
+        "operationId": "localLifecycleSpawnNext",
+        "summary": "Create one unpublished FILL_FIRST child without inherited approval",
+        "description": "CCR-017 local proposal. Verified ACTIVE staff, fresh MFA, strict body/query, IP/actor limits and idempotency. No rollout or admission enablement.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/tournaments/evaluate-windows": {
+      "post": {
+        "operationId": "localEvaluateRegistrationLifecycle",
+        "summary": "Evaluate at most 64 due instances with separate transactions and database clock",
+        "description": "Verified ACTIVE staff + fresh MFA. Not an atomic batch: partial success returns receipts and per-instance errors, never a false global success. The same key derives stable per-instance keys. No caller time, actor, capacity or monetary override.",
+        "x-required-capabilities": [
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-instance outcomes; historical immutable receipts or safe error codes.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "instances"
+                      ],
+                      "properties": {
+                        "instances": {
+                          "type": "array",
+                          "maxItems": 64,
+                          "items": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/Receipt"
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "instance_id",
+                                  "error_code"
+                                ],
+                                "properties": {
+                                  "instance_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "error_code": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "Key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      }
+    },
+    "schemas": {
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instance_id"
+        ],
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "ROSTER_LOCKED",
+              "CANCELLED",
+              "FINALIZED",
+              "COMPLETED"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "format": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "roster_members": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "refunded_holds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "STAFF_CANCELLED",
+              "DEADLINE_MISSED",
+              "CAPACITY_NOT_MET"
+            ]
+          },
+          "result_set_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "terms_published": {
+            "type": "boolean"
+          },
+          "can_register": {
+            "const": false
+          }
+        }
+      }
+    },
+    "responses": {
+      "Receipt": {
+        "description": "Immutable transition receipt; replay is historical, not current admission or provider evidence.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "data"
+              ],
+              "properties": {
+                "success": {
+                  "const": true
+                },
+                "data": {
+                  "$ref": "#/components/schemas/Receipt"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

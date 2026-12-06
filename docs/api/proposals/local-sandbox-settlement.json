@@ -1,0 +1,408 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sandbox tournament settlement",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-018. Fixed prize policy snapshotted before registration, immutable double-entry journals, canonical result/assignment sources and financial reconciliation. No money/provider/admission activation."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/wallet/sandbox/tournaments/{id}/capture": {
+      "post": {
+        "operationId": "localSandboxCapture",
+        "summary": "Sandbox tournament capture",
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "description": "CCR-018. Verified ACTIVE staff + fresh MFA. No actor/amount/recipient/clock override. Exact immutable reviewed sources, transactional receipt/Audit/outbox; no real funds or provider. Capture does not start a tournament. Reconcile does not silently repair mismatches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/wallet/sandbox/tournaments/{id}/allocate": {
+      "post": {
+        "operationId": "localSandboxAllocate",
+        "summary": "Sandbox tournament allocate",
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "description": "CCR-018. Verified ACTIVE staff + fresh MFA. No actor/amount/recipient/clock override. Exact immutable reviewed sources, transactional receipt/Audit/outbox; no real funds or provider. Capture does not start a tournament. Reconcile does not silently repair mismatches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/wallet/sandbox/tournaments/{id}/settle": {
+      "post": {
+        "operationId": "localSandboxSettle",
+        "summary": "Sandbox tournament settle",
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "description": "CCR-018. Verified ACTIVE staff + fresh MFA. No actor/amount/recipient/clock override. Exact immutable reviewed sources, transactional receipt/Audit/outbox; no real funds or provider. Capture does not start a tournament. Reconcile does not silently repair mismatches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/wallet/sandbox/tournaments/{id}/reconcile": {
+      "post": {
+        "operationId": "localSandboxReconcile",
+        "summary": "Sandbox tournament reconcile",
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "description": "CCR-018. Verified ACTIVE staff + fresh MFA. No actor/amount/recipient/clock override. Exact immutable reviewed sources, transactional receipt/Audit/outbox; no real funds or provider. Capture does not start a tournament. Reconcile does not silently repair mismatches.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/wallet/sandbox/tournaments/{id}": {
+      "get": {
+        "operationId": "localReadSandboxTournamentFinance",
+        "summary": "Read private aggregate sandbox accounting only",
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Receipt"
+          },
+          "default": {
+            "$ref": "./local-registration.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "Key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      }
+    },
+    "schemas": {
+      "SettlementPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policy_version",
+          "pricing_plan_id",
+          "split",
+          "prize_positions"
+        ],
+        "properties": {
+          "policy_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "pricing_plan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "split": {
+            "const": "EQUAL_USER_ID_ASC"
+          },
+          "prize_positions": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "position_from",
+                "position_to",
+                "amount_v"
+              ],
+              "properties": {
+                "position_from": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                },
+                "position_to": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                },
+                "amount_v": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instance_id",
+          "status"
+        ],
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "NOT_CAPTURED",
+              "CAPTURED",
+              "ALLOCATED",
+              "SETTLED",
+              "RECONCILED",
+              "FINANCE_ATTENTION"
+            ]
+          },
+          "gross_v": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "prize_v": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "operator_v": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "platform_v": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "financially_final": {
+            "type": "boolean"
+          },
+          "source_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "proof_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "plan_id": { "type": "string", "format": "uuid" },
+          "correction_id": { "type": "string", "format": "uuid" },
+          "original_proof_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "compensation_v": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+          "result_set_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "balances": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "REVENUE",
+              "PRIZE",
+              "OPERATOR",
+              "PLATFORM"
+            ],
+            "properties": {
+              "REVENUE": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "PRIZE": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "OPERATOR": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "PLATFORM": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Receipt": {
+        "description": "Historical transition receipt or current reconciliation/attention; SETTLED is sandbox finance, not provider payout or Tournament completion.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "data"
+              ],
+              "properties": {
+                "success": {
+                  "const": true
+                },
+                "data": {
+                  "$ref": "#/components/schemas/Receipt"
+                },
+                "meta": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

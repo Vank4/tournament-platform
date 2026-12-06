@@ -1,0 +1,29 @@
+# CCR-023 — Critical notification proof and independent absence review (draft-local)
+
+System v2.5 §§9.3–9.5, 14–16, 24; follows CCR-022. Scope is local implementation, not contract/production approval. HTTP create/join and real money remain closed. No fabricated provider delivery, automatic PLAYER_FAULT, arbitrary penalty or raw evidence in generic envelopes.
+
+## Original policy
+
+Optional maker/checker-authored `no_show_review_policy` publishes as `no_show_review` in accepted QueueTerms. Exact fields: policy_version (NFC <=128), critical_channels (exactly IN_APP then PUSH), review_mode (ASSIGNED_OPERATOR_INDEPENDENT_STAFF). Requires original attendance policy. Never default/backfill existing terms. Three spaced contact attempts and original grace remain as CCR-022. Critical channels cannot be downgraded to in-app-only to enable penalties.
+
+## Notification authority and local delivery
+
+Trusted due command, after original check-in closes and before grace expires, rechecks reviewed source, roster and missing check-in, then creates one CRITICAL_CHECKIN intent per missing member/channel. Channel truth: REQUESTED is not sent; IN_APP DELIVERED means committed private inbox row, not read/device/game presence; PUSH without a configured integration records FAILED/PUSH_NOT_CONFIGURED and never DELIVERED. Failure, intent, inbox, Audit/outbox commit atomically locally. No external calls inside DB transaction or automatic push success. Notification owner port is the only module adapter accessing notification tables. Unique semantic keys and immutable attempts ensure retry deduplication. Cancellation/attendance use the same sorted Identity → instance serialization; no new intents for present/terminal/expired members. Failed transport never counts as successful evidence.
+
+GET `/users/me/critical-notifications` lists private committed inbox messages (ascending UUID cursor, limit 1..50). No caller user ID. Authenticated owner only, no staff-wide inbox. Sanitized constant message + instance/roster refs, never contact note/UID/email/credentials. No user HTTP endpoint sets delivery success.
+
+## Evidence / decision workflow
+
+GET `/operator/tournaments/instances/{id}/absence-evidence/{roster}`: currently ACTIVE assigned unsanctioned verified Operator only; private contact evidence notes + delivery state, original policy and attendance. GET/POST `/operator/tournaments/instances/{id}/absence-reviews` reads own instance reviews / proposes classification. POST exact `{roster_member_id, classification, rationale}` + key. Classifications PLAYER_FAULT/EXCUSED/SYSTEM_FAULT/GAME_PROVIDER_FAULT/UNRESOLVED. Missing canonical member, original policy, terminal state and grace checked. Snapshot hash includes original terms/policy, roster refs, check-in fact, ordered immutable contacts and notification evidence. Rationale private NFC single-line <=1024. Proposal does not create no-show, DQ, forfeiture, debt or wallet effects.
+
+GET `/admin/tournaments/instances/{id}/absence-reviews/{review}`: verified ACTIVE TOURNAMENT_OPERATIONS staff with fresh MFA; must not be a participant or the proposing Operator. Private review evidence read with redacted Audit access record. POST same path `/confirm`: `{evidence_hash}` + key; same independent authority, source/assignment/current evidence rechecked under sorted identities→instance→assignment lock before receipt replay. Only one confirmed classification per member; append-only. Stale hash/evidence 409. PLAYER_FAULT confirmation requires all channels actually DELIVERED inside original grace, exactly three valid contacts after the latest required channel delivery, original interval/window, still absent after grace, full roster sourced from canonical snapshots and explicit independent human review. Count/clock alone never suffice. Other classifications do not incur penalty; UNRESOLVED remains blocked. Missing provider proof produces NO_SHOW_GUARD_NOT_MET with no confirmation/effects. Confirming review is not result/forfeit authority.
+
+## Downstream gates (not falsely certified)
+
+Forfeit/walkover needs canonical Result integration, complete member classifications, full opponent readiness and immutable format-specific advancement; it must not fabricate played scores/wins/streaks. Sandbox no-show plan derives team fee, individual forfeiture/refunds, additional liabilities and base/surplus from original terms, never caller amounts. Numeric domain planning is not a journal, receivable creation or financial finality. Existing obligation INSERT remains unavailable to runtime until source-linked Wallet issuance/reconciliation is implemented. No reserve/fund workaround or direct owner-table mutation.
+
+Trusted one-shot due batch is bounded and sequential, calls the owner application command per instance, catches/sanitizes per-instance failures; no automatic adjudication/payment. No always-on scheduler or consumers activated before approved delivery/provider integration and source-linked Result/Wallet tests. Read-only rollout report must continue NO-GO for missing PUSH transport, Result exception finality, Wallet no-show settlement, automatic jobs/consumers, legacy contract coverage/security review and persistent migration approval.
+
+Local errors: NO_SHOW_POLICY_REQUIRED 422; NO_SHOW_GUARD_NOT_MET 422; NO_SHOW_REVIEW_CONFLICT 409. Events: CRITICAL_NOTIFICATION_REQUESTED, CRITICAL_NOTIFICATION_DELIVERY_RECORDED, ABSENCE_REVIEW_PROPOSED, ABSENCE_REVIEW_CONFIRMED (references only). Event publication is not proof that a device received a push.
+
+Read/list receipts expose current `confirmed:boolean` from immutable confirmation records; proposing/replaying a proposal is a historical receipt, not current confirmation status. Refetch the authorized read/list after mutations. Confirmation never grants Result/Wallet authority.

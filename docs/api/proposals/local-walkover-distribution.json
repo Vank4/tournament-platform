@@ -1,0 +1,495 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Reviewed future walkover prize plan and legacy stats gates",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-026. User-selected future policy: present members only, exclude responsible no-show. No payout/finality or legacy client-winner writes. Genuine source gate unchanged.",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "WalkoverDistribution",
+      "description": "Private future-terms plan, no money or competitive mutation."
+    }
+  ],
+  "paths": {
+    "/admin/wallet/sandbox/tournaments/{id}/walkover-distribution": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readWalkoverDistributionPlan",
+        "summary": "Independent staff reads revalidated sealed future-terms award plan",
+        "tags": [
+          "WalkoverDistribution"
+        ],
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "x-mfa-required": true,
+        "responses": {
+          "200": {
+            "description": "Aggregate immutable future-terms plan, not payout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordWalkoverDistributionPlan",
+        "summary": "Derive original placement prizes for present, nonresponsible members only; no payout",
+        "tags": [
+          "WalkoverDistribution"
+        ],
+        "x-required-capabilities": [
+          "FINANCE",
+          "TOURNAMENT_OPERATIONS"
+        ],
+        "x-mfa-required": true,
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aggregate immutable future-terms plan, not payout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "correlation_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Strict input/authorization/source/policy/recipient/reconciliation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../openapi.yaml#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/seasons/match-outcome": {
+      "post": {
+        "operationId": "blockedLegacyMatchStats",
+        "summary": "BLOCKED: legacy caller outcome is not canonical source",
+        "tags": [
+          "WalkoverDistribution"
+        ],
+        "x-required-capabilities": [
+          "SEASON_MANAGEMENT"
+        ],
+        "x-mfa-required": true,
+        "description": "Ignored legacy DTO; no effect regardless of supplied winner/champion. Excluded from SDK. Role/MFA checked then CANONICAL_SOURCE_REQUIRED.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Staff/MFA required"
+          },
+          "422": {
+            "description": "CANONICAL_SOURCE_REQUIRED; no stats, points, championship or streak writes."
+          }
+        }
+      }
+    },
+    "/admin/seasons/tournament-outcome": {
+      "post": {
+        "operationId": "blockedLegacyTournamentStats",
+        "summary": "BLOCKED: legacy caller outcome is not canonical source",
+        "tags": [
+          "WalkoverDistribution"
+        ],
+        "x-required-capabilities": [
+          "SEASON_MANAGEMENT"
+        ],
+        "x-mfa-required": true,
+        "description": "Ignored legacy DTO; no effect regardless of supplied winner/champion. Excluded from SDK. Role/MFA checked then CANONICAL_SOURCE_REQUIRED.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Staff/MFA required"
+          },
+          "422": {
+            "description": "CANONICAL_SOURCE_REQUIRED; no stats, points, championship or streak writes."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policy_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eligibility": {
+            "const": "PRESENT_ONLY_EXCLUDE_RESPONSIBLE"
+          },
+          "split": {
+            "const": "EQUAL_USER_ID_ASC"
+          }
+        },
+        "required": [
+          "policy_version",
+          "eligibility",
+          "split"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy_version": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "prize_v": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "award_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "plan_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payout_authorized": {
+            "const": false
+          },
+          "financial_finality": {
+            "const": false
+          }
+        },
+        "required": [
+          "id",
+          "instance_id",
+          "outcome_id",
+          "policy_version",
+          "prize_v",
+          "award_count",
+          "plan_hash",
+          "payout_authorized",
+          "financial_finality"
+        ]
+      }
+    }
+  }
+}

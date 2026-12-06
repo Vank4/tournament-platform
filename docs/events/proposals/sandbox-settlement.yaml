@@ -1,0 +1,23 @@
+status: draft-local-no-consumers-activated
+review: CCR-018-sandbox-settlement
+currency: FAKE_V
+mode: SANDBOX
+events:
+  SANDBOX_TOURNAMENT_CAPTURE:
+    version: 1
+    aggregate_type: SANDBOX_FUND
+    aggregate_version: 1
+    payload: [instance_id, status, gross_v, source_hash]
+  SANDBOX_TOURNAMENT_ALLOCATE:
+    version: 1
+    aggregate_type: SANDBOX_FUND
+    aggregate_version: 2
+    payload: [instance_id, status, prize_v, operator_v, platform_v]
+  SANDBOX_TOURNAMENT_SETTLE:
+    version: 1
+    aggregate_type: SANDBOX_FUND
+    aggregate_version: 3
+    payload: [instance_id, status, gross_v, prize_v, operator_v, platform_v, result_set_hash, proof_hash]
+privacy: No recipient list, UID/IGN, legal text, tokens, bank/provider information or private evidence in generic events. Resource-authorized consumers only.
+delivery: Committed together with journal/source/receipt/Audit. Different-key replay emits no duplicate. Transport/shared envelope migration and consumers require co-review; events do not authorize real payout or create/join.
+attention: FINANCE_ATTENTION is a deduplicated immutable Wallet record and audited signal, not an automatic correction or forfeiture.

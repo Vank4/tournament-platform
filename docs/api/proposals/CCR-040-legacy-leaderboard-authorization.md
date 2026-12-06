@@ -1,0 +1,3 @@
+# CCR-040 — Legacy leaderboard administrative authorization
+
+Review found two `/admin/leaderboards` mutation paths using only a session. Creating definitions or rebuilding projections now requires current SEASON_MANAGEMENT staff capability and fresh session-bound MFA. Public leaderboard fields must never use a canonical email as a fallback display name. This is an authorization fix, not certification of the legacy season/leaderboard source projection or its mutation retry policy. Do not expose these mutations through SDK as integration-ready until their idempotency and source contracts are complete.

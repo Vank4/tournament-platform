@@ -1,0 +1,1033 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tournament discovery and effective result reads",
+    "version": "0.1.0-draft-local",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "paths": {
+    "/tournaments": {
+      "get": {
+        "operationId": "listPublicConfiguredTournaments",
+        "summary": "Configured discovery; exact decimal V, no fake defaults or admission grant",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Explicit reviewed field allow-list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "instanceNo",
+                          "title",
+                          "game",
+                          "gameCode",
+                          "format",
+                          "prizePool",
+                          "entryFee",
+                          "currentEntries",
+                          "maxEntries",
+                          "status",
+                          "phase",
+                          "startsAt",
+                          "opensAt",
+                          "finalLockAt",
+                          "canRegister"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "instanceNo": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "game": {
+                            "type": "string"
+                          },
+                          "gameCode": {
+                            "type": "string"
+                          },
+                          "format": {
+                            "type": "string"
+                          },
+                          "prizePool": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$"
+                          },
+                          "entryFee": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$"
+                          },
+                          "currentEntries": {
+                            "type": "integer"
+                          },
+                          "maxEntries": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "phase": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "opensAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "finalLockAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "canRegister": {
+                            "const": false
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown query or malformed ID"
+          },
+          "401": {
+            "description": "Session required for private discovery"
+          },
+          "404": {
+            "description": "No matching source"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Pagination/dependency unavailable; never fake data"
+          }
+        }
+      }
+    },
+    "/slots/{slotId}/active-queue": {
+      "get": {
+        "operationId": "getSlotActiveQueue",
+        "summary": "Current-session source query, no-store; effective results, no private room credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slotId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit reviewed field allow-list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "queue_id",
+                        "phase",
+                        "max_entries",
+                        "claimed_entries",
+                        "ready_entries",
+                        "can_register",
+                        "instance",
+                        "slot",
+                        "template",
+                        "pricing"
+                      ],
+                      "properties": {
+                        "queue_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "phase": {
+                          "type": "string"
+                        },
+                        "max_entries": {
+                          "type": "integer"
+                        },
+                        "claimed_entries": {
+                          "type": "integer"
+                        },
+                        "ready_entries": {
+                          "type": "integer"
+                        },
+                        "can_register": {
+                          "const": false
+                        },
+                        "instance": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "instance_no",
+                            "status"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "instance_no": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "slot": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "slot_code",
+                            "opens_at",
+                            "final_lock_at",
+                            "starts_at"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "slot_code": {
+                              "type": "string"
+                            },
+                            "opens_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "final_lock_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "starts_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        },
+                        "template": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "name",
+                            "format",
+                            "players_per_entry"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "format": {
+                              "type": "string"
+                            },
+                            "players_per_entry": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "pricing": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "fee_per_player_v",
+                            "expected_gross_v",
+                            "prize_total_v"
+                          ],
+                          "properties": {
+                            "fee_per_player_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "expected_gross_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            },
+                            "prize_total_v": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown query or malformed ID"
+          },
+          "401": {
+            "description": "Session required for private discovery"
+          },
+          "404": {
+            "description": "No matching source"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Pagination/dependency unavailable; never fake data"
+          }
+        }
+      }
+    },
+    "/queues/{queueId}/teams": {
+      "get": {
+        "operationId": "getQueueTeams",
+        "summary": "Current-session source query, no-store; effective results, no private room credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "queueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit reviewed field allow-list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "queue_id",
+                          "name",
+                          "access_type",
+                          "captain_user_id",
+                          "status",
+                          "member_count",
+                          "max_members",
+                          "created_at",
+                          "members"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "queue_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "access_type": {
+                            "type": "string"
+                          },
+                          "captain_user_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "member_count": {
+                            "type": "integer"
+                          },
+                          "max_members": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "members": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "id",
+                                "user_id",
+                                "role",
+                                "state",
+                                "joined_at"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "user_id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "role": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "joined_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown query or malformed ID"
+          },
+          "401": {
+            "description": "Session required for private discovery"
+          },
+          "404": {
+            "description": "No matching source"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Pagination/dependency unavailable; never fake data"
+          }
+        }
+      }
+    },
+    "/tournaments/instances/{instanceId}/bracket": {
+      "get": {
+        "operationId": "getEffectiveTournamentBracket",
+        "summary": "Current-session source query, no-store; effective results, no private room credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instanceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit reviewed field allow-list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "tournamentInstanceId",
+                        "instanceNo",
+                        "instanceStatus",
+                        "format",
+                        "totalRounds",
+                        "rounds"
+                      ],
+                      "properties": {
+                        "tournamentInstanceId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "instanceNo": {
+                          "type": "integer"
+                        },
+                        "instanceStatus": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "type": "string"
+                        },
+                        "totalRounds": {
+                          "type": "integer"
+                        },
+                        "rounds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "round",
+                              "roundName",
+                              "matches"
+                            ],
+                            "properties": {
+                              "round": {
+                                "type": "integer"
+                              },
+                              "roundName": {
+                                "type": "string"
+                              },
+                              "matches": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "id",
+                                    "tournamentInstanceId",
+                                    "matchNo",
+                                    "round",
+                                    "roundName",
+                                    "format",
+                                    "state",
+                                    "participants"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "tournamentInstanceId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "matchNo": {
+                                      "type": "integer"
+                                    },
+                                    "round": {
+                                      "type": "integer"
+                                    },
+                                    "roundName": {
+                                      "type": "string"
+                                    },
+                                    "format": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "nextMatchId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "nextMatchSlot": {
+                                      "enum": [
+                                        "A",
+                                        "B"
+                                      ]
+                                    },
+                                    "scheduledAt": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    "startedAt": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    "completedAt": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    "participants": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                          "id",
+                                          "slot",
+                                          "sourceType",
+                                          "score"
+                                        ],
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                          },
+                                          "slot": {
+                                            "type": "string"
+                                          },
+                                          "entryId": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                          },
+                                          "teamName": {
+                                            "type": "string"
+                                          },
+                                          "seedNumber": {
+                                            "type": "integer"
+                                          },
+                                          "sourceType": {
+                                            "type": "string"
+                                          },
+                                          "sourceMatchId": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                          },
+                                          "score": {
+                                            "type": "integer"
+                                          },
+                                          "result": {
+                                            "type": "string"
+                                          },
+                                          "placement": {
+                                            "type": "integer"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown query or malformed ID"
+          },
+          "401": {
+            "description": "Session required for private discovery"
+          },
+          "404": {
+            "description": "No matching source"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Pagination/dependency unavailable; never fake data"
+          }
+        }
+      }
+    },
+    "/tournaments/matches/{matchId}": {
+      "get": {
+        "operationId": "getEffectiveMatchDetail",
+        "summary": "Current-session source query, no-store; effective results, no private room credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit reviewed field allow-list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "tournament_instance_id",
+                        "match_no",
+                        "round",
+                        "round_name",
+                        "format",
+                        "state",
+                        "next_match_id",
+                        "scheduled_at",
+                        "started_at",
+                        "participants",
+                        "readyCheckIns"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "tournament_instance_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "match_no": {
+                          "type": "integer"
+                        },
+                        "round": {
+                          "type": "integer"
+                        },
+                        "round_name": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "next_match_id": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scheduled_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "started_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "participants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "slot",
+                              "entry_id",
+                              "team_name",
+                              "seed_number",
+                              "source_type",
+                              "score",
+                              "result"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "slot": {
+                                "type": "string"
+                              },
+                              "entry_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "team_name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "seed_number": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "source_type": {
+                                "type": "string"
+                              },
+                              "score": {
+                                "type": "integer"
+                              },
+                              "result": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "readyCheckIns": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "user_id",
+                              "entry_id",
+                              "confirmed_at"
+                            ],
+                            "properties": {
+                              "user_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "entry_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "confirmed_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "correlation_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "correlation_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown query or malformed ID"
+          },
+          "401": {
+            "description": "Session required for private discovery"
+          },
+          "404": {
+            "description": "No matching source"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Pagination/dependency unavailable; never fake data"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

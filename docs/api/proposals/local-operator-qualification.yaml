@@ -1,0 +1,275 @@
+openapi: 3.1.0
+info:
+  title: Tournament Local Operator Qualification and Policy Governance
+  version: 0.1.0-draft-local
+  description: CCR-012. Manual staff assessments scoped to Game/GameMode/rule/policy. No qualification threshold seed, client self-scoring, KYC mock or automatic activation. Reviewer enrollment/revocation is local interactive tooling, not a public grant API.
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /admin/operator/policies:
+    get:
+      operationId: localListOperatorOnboardingPolicies
+      summary: Latest 100 immutable sandbox policies; separate policy manager flag plus reviewer MFA required
+      responses:
+        '200': { $ref: '#/components/responses/PolicyList' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: localPublishOperatorOnboardingPolicy
+      summary: Publish immutable sandbox policy effective at database time; no backdating
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version,require_identity,require_age,require_payout,allow_reapply_rejected,allow_reapply_withdrawn,reason]
+              properties:
+                version: { $ref: '#/components/schemas/Version' }
+                require_identity: { type: boolean }
+                require_age: { type: boolean }
+                require_payout: { type: boolean }
+                allow_reapply_rejected: { type: boolean }
+                allow_reapply_withdrawn: { type: boolean }
+                reason: { $ref: '#/components/schemas/Reason' }
+      responses:
+        '200':
+          description: Immutable policy; stable replay, no activation or verification bypass
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { $ref: '#/components/schemas/OnboardingPolicy' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/operator/qualification-policies:
+    get:
+      operationId: localListQualificationPolicies
+      summary: Latest 100 immutable policies; policy manager plus reviewer MFA
+      responses:
+        '200': { $ref: '#/components/responses/PolicyList' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: localPublishQualificationPolicy
+      summary: Publish configurable scope-specific passing threshold/expiry; new policy invalidates prior current evidence
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version,game_id,mode_id,rule_version,passing_score,expiry_days,reason]
+              properties:
+                version: { $ref: '#/components/schemas/Version' }
+                game_id: { type: string, format: uuid }
+                mode_id: { type: string, format: uuid }
+                rule_version: { $ref: '#/components/schemas/Version' }
+                passing_score: { $ref: '#/components/schemas/Score' }
+                expiry_days: { type: [integer,'null'], minimum: 1, maximum: 3650 }
+                reason: { $ref: '#/components/schemas/Reason' }
+      responses:
+        '200':
+          description: Immutable policy effective at database time
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { $ref: '#/components/schemas/QualificationPolicy' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/operator/applications/{id}/qualification-attempts:
+    post:
+      operationId: localRecordOperatorQualificationAssessment
+      summary: Separate assessor flag and fresh reviewer MFA; APPROVED eligible applicant, cannot self-assess
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [game_id,mode_id,rule_version,score_bp,reason]
+              properties:
+                game_id: { type: string, format: uuid }
+                mode_id: { type: string, format: uuid }
+                rule_version: { $ref: '#/components/schemas/Version' }
+                score_bp: { $ref: '#/components/schemas/Score' }
+                reason: { $ref: '#/components/schemas/Reason' }
+      responses:
+        '200':
+          description: STAFF_ASSESSMENT result from configured threshold; passing does not grant ACTIVE/trust/assignment
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: object
+                        required: [id,passed,policy_version,rule_version,expires_at,can_receive_assignments]
+                        properties:
+                          id: { type: string, format: uuid }
+                          passed: { type: boolean }
+                          policy_version: { $ref: '#/components/schemas/Version' }
+                          rule_version: { $ref: '#/components/schemas/Version' }
+                          expires_at: { type: [string,'null'], format: date-time }
+                          can_receive_assignments: { type: boolean, const: false }
+        default: { $ref: '#/components/responses/Error' }
+  /operator/me/qualifications:
+    get:
+      operationId: localReadOwnOperatorQualifications
+      summary: Own latest passing qualification per scope; effective checks current catalog/policy and expiry, not assignment eligibility
+      responses:
+        '200':
+          description: At most 100 own scope qualifications; no scores/assessor/reason/private evidence
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string, format: uuid }
+                            game_id: { type: string, format: uuid }
+                            mode_id: { type: string, format: uuid }
+                            rule_version: { $ref: '#/components/schemas/Version' }
+                            policy_version: { $ref: '#/components/schemas/Version' }
+                            assessed_at: { type: string, format: date-time }
+                            expires_at: { type: [string,'null'], format: date-time }
+                            passed: { type: boolean, const: true }
+                            effective: { type: boolean }
+                            can_receive_assignments: { type: boolean, const: false }
+        default: { $ref: '#/components/responses/Error' }
+  /games/{id}/modes:
+    get:
+      operationId: localReadQualificationGameModes
+      summary: Enabled reviewed Game modes with qualification rule metadata; no catalog seeds
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/Modes' }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/games/{id}/modes:
+    post:
+      operationId: localCreateQualificationGameMode
+      summary: Policy manager creates mode and immutable rule metadata; existing catalog rows remain untouched
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code,name,team_size,participant_type,rule_version,reason]
+              properties:
+                code: { type: string, pattern: '^[A-Z0-9_]{1,64}$' }
+                name: { type: string, minLength: 1, maxLength: 128 }
+                team_size: { type: integer, minimum: 1, maximum: 10, description: SOLO requires 1 }
+                participant_type: { type: string, enum: [SOLO,TEAM] }
+                rule_version: { $ref: '#/components/schemas/Version' }
+                reason: { $ref: '#/components/schemas/Reason' }
+      responses:
+        '200':
+          description: Stable created mode metadata receipt
+          headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { $ref: '#/components/schemas/Mode' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { $ref: './local-game-accounts.yaml#/components/parameters/IdempotencyKey' }
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    Version: { type: string, minLength: 1, maxLength: 128, description: Trimmed nonblank text without control characters }
+    Reason: { type: string, minLength: 1, maxLength: 500, description: Private bounded nonblank text without control characters; generic Audit stores hash only }
+    Score: { type: integer, minimum: 0, maximum: 10000 }
+    Envelope: { $ref: './local-operator-onboarding.yaml#/components/schemas/Envelope' }
+    Mode:
+      type: object
+      required: [id,game_id,code,name,team_size,participant_type,rule_version]
+      properties:
+        id: { type: string, format: uuid }
+        game_id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        team_size: { type: integer }
+        participant_type: { type: string, enum: [SOLO,TEAM] }
+        rule_version: { $ref: '#/components/schemas/Version' }
+    OnboardingPolicy:
+      type: object
+      required: [version,mode,effective_from,require_identity,require_age,require_payout,allow_reapply_rejected,allow_reapply_withdrawn]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        mode: { type: string, const: SANDBOX }
+        effective_from: { type: string, format: date-time }
+        require_identity: { type: boolean }
+        require_age: { type: boolean }
+        require_payout: { type: boolean }
+        allow_reapply_rejected: { type: boolean }
+        allow_reapply_withdrawn: { type: boolean }
+    QualificationPolicy:
+      type: object
+      required: [version,game_id,mode_id,rule_version,passing_score,expiry_days,effective_from]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        game_id: { type: string, format: uuid }
+        mode_id: { type: string, format: uuid }
+        rule_version: { $ref: '#/components/schemas/Version' }
+        passing_score: { $ref: '#/components/schemas/Score' }
+        expiry_days: { type: [integer,'null'], minimum: 1, maximum: 3650 }
+        effective_from: { type: string, format: date-time }
+  responses:
+    PolicyList:
+      description: Latest 100 policies of the requested family; no query parameters
+      headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data: { type: array, maxItems: 100, items: { oneOf: [{ $ref: '#/components/schemas/OnboardingPolicy' },{ $ref: '#/components/schemas/QualificationPolicy' }] } }
+    Modes:
+      description: At most 100 enabled scoped modes with qualification metadata
+      headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - properties:
+                  data: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Mode' } }
+    Error:
+      description: '400 body/key/query; 401 session; 403 capability/MFA/account/self-assessment; 404 missing application; 409 state/version/key conflict; 422 rules/catalog/policy; 429 rate limit; sanitized 500 rollback. All responses Cache-Control no-store.'
+      headers: { Cache-Control: { schema: { type: string, const: no-store } } }
+      content:
+        application/json:
+          schema: { $ref: '../openapi.yaml#/components/schemas/ErrorEnvelope' }

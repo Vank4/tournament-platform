@@ -1,7 +1,14 @@
 {
   "name": "@tournament/event-contracts",
-  "version": "0.0.0-bootstrap",
+  "version": "0.1.0",
   "private": true,
-  "description": "Generated event contracts; source is docs/events/event-registry.yaml"
+  "description": "Authoritative event contracts and envelope specifications",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
 }
 

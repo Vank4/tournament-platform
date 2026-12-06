@@ -1,0 +1,17 @@
+# Identity slice status
+
+Implemented: pure canonical email/rule policies, AcceptRuleVersion application handler and PostgreSQL unit-of-work adapter. User row/status/version, per-type publication lock, current effective document selection, immutable acceptance, repeat-safe response, atomic Audit/Outbox effects.
+
+Dependencies are explicit: Clock.now(), IdGenerator.newId(), RuleAcceptanceUnitOfWork. Application/domain contain no framework, PostgreSQL or provider SDK imports. ActorId must come from authenticated server context; this is not an HTTP API accepting user_id from the client.
+
+Migration 0005 creates the RuleAcceptance slice: user_account, rule_document, rule_acceptance. Migration 0006 separately adds the local Auth prototype: credential/session/email_verification/refresh_token and nullable profile columns. Test users and test-only document references are provisioned by the isolated integration test, not production seeds or fake legal text.
+
+Production PublishRule remains pending. CCR-008 implements local Admin rule authoring with the same per-type advisory transaction lock: reviewed text and SHA-256 metadata publish atomically with Audit, never overwrite existing versions. Restricted accounts may record acceptance in the internal handler but cannot use Admin authoring; acceptance grants no participation/staff privileges. Sanction/application eligibility checks remain required for downstream actions.
+
+RULE_ACCEPTED is draft and not activated on transport. Current outbox adapter stores aggregate/correlation/payload; migration to a public actor/payload event envelope is pending. Local HTTP routes now authenticate through CCR-006 sessions; production routes/consumer wiring remain pending.
+
+Local Player Auth is opt-in only (AUTH_LOCAL_ENABLED=true, development/test), handled by LocalAuthController/LocalAuthService. It uses real PostgreSQL, Redis rate limits and loopback Mailpit SMTP, not fake sessions. See [CCR-006](../../../../../docs/api/proposals/CCR-006-local-auth.md) and [manual walkthrough](../../../../../docs/security/local-auth.md). CCR-007 adds authenticated Rules reading/history/acceptance and a rule-prerequisite transaction boundary for future commands. Migration 0007 stores immutable text with database hash validation; no legal rules are seeded. Gameplay resource/capability guards, production Auth/staff MFA/contracts and realtime remain pending. Never treat this prototype as complete VSL-01 or let acceptance/registration assign roles.
+
+CCR-008 adds LocalAdminRulesController/Service, encrypted TOTP with anti-replay and 15-minute session-bound proof, privileged interactive bootstrap, draft revision conflicts, immutable publish/retry and version history. Migration 0008 creates no grants or rules; runtime cannot promote accounts. Admin Web `/rules` uses the real local API, not mock dashboard roles. [Local Admin guide](../../../../../docs/security/local-admin-rules.md). No notification/publication event is activated and no production staff auth is claimed.
+
+CCR-009 uses this module's public `withEligibility` boundary for GameAccount commands. The boundary now also requires ACTIVE status and forwards the existing transaction/store for atomic idempotency/Audit. RESTRICTED may still read profile/rules/history and accept rules; it is not allowed to create/update GameAccounts. Game module queries only its own tables. [GameAccount backend guide](../../../../../docs/security/local-game-accounts.md).

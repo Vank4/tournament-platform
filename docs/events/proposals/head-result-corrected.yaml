@@ -1,0 +1,12 @@
+status: draft-local-producer
+source: CCR-038
+event_type: HEAD_RESULT_CORRECTED
+event_version: 1
+aggregate_type: MATCH_RESULT_CORRECTION
+description: Committed correction notification. Consumers must refetch effective source; event is not winner, money or SeasonPoint authority.
+payload:
+  required: [match_id, correction_id, revision]
+  properties:
+    match_id: {type: string, format: uuid}
+    correction_id: {type: string, format: uuid}
+    revision: {type: string}

@@ -1,0 +1,873 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tournament Local Privileged Admin and Provider Boundary",
+    "version": "0.1.0-draft-local",
+    "description": "CCR-014, System v2.5. Explicit global local staff capabilities, not delegated resource grants. Unknown query fields reject. Supported authoring is idempotent/transactional/audited. Sensitive finance/progress writes suspended until reviewed canonical ports/provider exist. No runtime mock grants. REAL_MONEY_ENTRY/PAYOUT remain OFF regardless of database/environment. New errors are draft-local, not published production contracts."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/admin/events/templates": {
+      "post": {
+        "operationId": "hardenedCreateEventTemplate",
+        "summary": "SEASON_MANAGEMENT; strict template authoring",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "name",
+                  "category"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "SEASONAL",
+                      "WEEKEND",
+                      "SPECIAL_TOURNAMENT",
+                      "COMMUNITY",
+                      "ONBOARDING"
+                    ]
+                  },
+                  "defaultConfig": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/events/campaigns": {
+      "post": {
+        "operationId": "hardenedCreateEventCampaign",
+        "summary": "SEASON_MANAGEMENT; owned template/season existence and strict objectives",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "name",
+                  "startsAt",
+                  "endsAt",
+                  "objectives",
+                  "rewards"
+                ],
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "seasonId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "objectives": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "capability",
+                        "targetCount"
+                      ],
+                      "properties": {
+                        "capability": {
+                          "type": "string",
+                          "enum": [
+                            "TOURNAMENT_COMPLETED",
+                            "TOURNAMENT_WON",
+                            "TOURNAMENT_PLACEMENT",
+                            "MATCH_WON",
+                            "CHECK_IN",
+                            "WIN_STREAK"
+                          ]
+                        },
+                        "targetCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000
+                        },
+                        "parameters": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  },
+                  "rewards": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rewardType",
+                        "rewardValue"
+                      ],
+                      "properties": {
+                        "rewardType": {
+                          "type": "string",
+                          "enum": [
+                            "EVENT_POINTS",
+                            "SEASON_POINTS",
+                            "V_TOKEN",
+                            "TITLE",
+                            "BADGE",
+                            "TICKET"
+                          ]
+                        },
+                        "rewardValue": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "cosmeticKey": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/events/campaigns/{id}/publish": {
+      "post": {
+        "operationId": "hardenedEventpublish",
+        "summary": "SEASON_MANAGEMENT; canonical state/window guards; publish",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/events/campaigns/{id}/activate": {
+      "post": {
+        "operationId": "hardenedEventactivate",
+        "summary": "SEASON_MANAGEMENT; canonical state/window guards; activate",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/events/campaigns/{id}/end": {
+      "post": {
+        "operationId": "hardenedEventend",
+        "summary": "SEASON_MANAGEMENT; canonical state/window guards; end",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/gates": {
+      "post": {
+        "operationId": "hardenedUpdateGate",
+        "summary": "FINANCE; evidence metadata/disable only; enabling REAL_MONEY always rejects",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "gateKey",
+                  "isEnabled"
+                ],
+                "properties": {
+                  "gateKey": {
+                    "type": "string",
+                    "enum": [
+                      "REAL_MONEY_ENTRY",
+                      "REAL_MONEY_PAYOUT",
+                      "LEGAL_APPROVAL",
+                      "LICENSED_PAYMENT_PROVIDER",
+                      "PUBLISHER_COMPLIANCE",
+                      "TAX_POLICY"
+                    ]
+                  },
+                  "isEnabled": {
+                    "type": "boolean"
+                  },
+                  "evidenceReference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "policyVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "hardenedListGates",
+        "summary": "FINANCE plus staff MFA; private evidence metadata. Checklist always reports canLaunchRealMoney=false.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/launch-checklist": {
+      "get": {
+        "operationId": "hardenedChecklist",
+        "summary": "FINANCE plus staff MFA; private evidence metadata. Checklist always reports canLaunchRealMoney=false.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/publishers": {
+      "post": {
+        "operationId": "hardenedPublisherMetadata",
+        "summary": "FINANCE; explicit version, approval reference required when approved",
+        "description": "Draft-local CCR-014. Staff capability and current MFA required. No production rollout.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "gameId",
+                  "commercialTournamentAllowed",
+                  "brandingUsageAllowed",
+                  "broadcastAllowed",
+                  "publisherApprovalRequired",
+                  "isApproved",
+                  "policyVersion"
+                ],
+                "properties": {
+                  "gameId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "commercialTournamentAllowed": {
+                    "type": "boolean"
+                  },
+                  "brandingUsageAllowed": {
+                    "type": "boolean"
+                  },
+                  "broadcastAllowed": {
+                    "type": "boolean"
+                  },
+                  "publisherApprovalRequired": {
+                    "type": "boolean"
+                  },
+                  "isApproved": {
+                    "type": "boolean"
+                  },
+                  "policyVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "approvalReference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/events/evaluate-progress": {
+      "post": {
+        "operationId": "blockedClientProgress",
+        "summary": "Suspended: SEASON_MANAGEMENT checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/seasons/{seasonId}/reward-fund/estimate": {
+      "post": {
+        "operationId": "blockedSeasonEstimate",
+        "summary": "Suspended: FINANCE checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/seasons/{seasonId}/grant-rewards": {
+      "post": {
+        "operationId": "blockedSeasonGrant",
+        "summary": "Suspended: FINANCE checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/queue-terms": {
+      "post": {
+        "operationId": "blockedTermsPublication",
+        "summary": "Suspended: FINANCE checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/tax-assessment": {
+      "post": {
+        "operationId": "blockedTaxCreation",
+        "summary": "Suspended: FINANCE checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/events/{campaignId}/rewards/{rewardId}/claim": {
+      "post": {
+        "operationId": "blockedUnprovenClaim",
+        "summary": "Suspended: verified session checked first, then CANONICAL_SOURCE_REQUIRED; zero effects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaignId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rewardId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Untrusted legacy body. Does not supply canonical evidence; operation always rejects. Empty body required for grant/claim."
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/payouts": {
+      "post": {
+        "operationId": "blockedUnconfiguredPayout",
+        "summary": "FINANCE plus MFA first, then PAYMENT_PROVIDER_NOT_CONFIGURED; no provider call or writes",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Legacy claims are untrusted; no DOB, amount or providerName can enable payout."
+              }
+            }
+          }
+        },
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/compliance/webhooks/payment": {
+      "post": {
+        "operationId": "blockedUnconfiguredWebhook",
+        "summary": "Always PAYMENT_PROVIDER_NOT_CONFIGURED; preserve raw bytes, no fallback secret or status update",
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/compliance/tax-assessment/{entitlementId}": {
+      "get": {
+        "operationId": "hardenedReadTaxAssessment",
+        "summary": "FINANCE plus MFA required; UUID entitlement lookup; no new assessment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entitlementId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      }
+    },
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {},
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "success",
+          "error",
+          "meta"
+        ],
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Success": {
+        "description": "Authorized canonical response; no-store, standard envelope/meta",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Envelope"
+            }
+          }
+        }
+      },
+      "Error": {
+        "description": "400 malformed/key/query; 401 session; 403 staff/MFA/account; 404 resource; 409 conflict; 422 CANONICAL_SOURCE_REQUIRED; 429 rate; 503 PAYMENT_PROVIDER_NOT_CONFIGURED. REAL_MONEY_CAPABILITY_DISABLED is 403. No sensitive payloads in errors.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      }
+    }
+  }
+}

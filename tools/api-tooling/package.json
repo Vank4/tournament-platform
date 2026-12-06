@@ -1,0 +1,12 @@
+{
+  "name": "@tournament/api-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated contract generator toolchain; does not downgrade application TypeScript",
+  "dependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "swagger-ui-dist": "5.34.0"
+  }
+}

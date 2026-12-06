@@ -28,5 +28,5 @@ Thumbs.db
 *.log
 tmp/
 .cache/
-data/
+/data/
 

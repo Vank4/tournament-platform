@@ -1,0 +1,27 @@
+# CCR-027 — Exception execution kernel and compensation boundaries (draft-local)
+
+27/10/2026. Extends CCR-025/026; sandbox FAKE_V only. No public payout endpoint, approved contract change, provider bypass or admission gate activation.
+
+User selected **24 hours from delivered decision notification** for new tournaments. Optional `walkover_finality_policy` is reviewed/published as `walkover_finality`: `{policy_version, appeal_window_seconds:86400, starts_at:DECISION_NOTIFICATION_DELIVERED}`. Requires original exception settlement material. No default/retrofit of old terms. Owner evidence must include notice identity and actual delivered server timestamp not earlier than decision. Window is `[delivered_at, delivered_at+86400s)`; only at/after close and with no blocking appeal may finality proceed. Requests/failed deliveries have no start timestamp. Domain clock verification is not proof a provider actually delivered a notice; a real notification owner adapter remains required.
+
+## Internal owner-port protocol
+
+An authorized application unit owns a single database transaction. It locks sorted participant/operator identities, then tournament and accounts. The unit revalidates canonical outcome, original accepted terms, immutable prize plan, genuine collection proof, FINAL result and absence of blocking appeals under the same locks. An event or caller-provided FINAL flag is never authority. Missing original finality/appeal policy fails closed; no implicit duration for an existing tournament.
+
+Execution derives winner hold captures from original source and transfers exactly losing-side base team revenue into the fund. Penalty surplus stays separately attributed, never increases prize or commission. Budget = original winner team fees + original losing team base = original expected gross = prize + operator + platform. Unpaid obligations are not cash. Execution requires all original obligations discharged, no negative account and no extra funding/mint. Each original hold, transfer, allocation and payment has a stable business reference. All journals, execution receipt, Audit, outbox and dedup record commit together; failure rolls everything back. A changed source/plan on retry conflicts, even with a different idempotency key. Duplicate events cannot pay again.
+
+Positive commission requires exactly one canonical completed assignment and its completion proof, original recipient/policy, and verified active recipient without financial-review restrictions. A zero commission does not require or create an assignment. No operator surcharge. Recipient checks cover prize recipients too. Source/plan/finality proof is revalidated even for historical replay.
+
+Reconciliation derives exact expected journals, line order, source refs and complete award set. It compares actual reserved account balances and original hold transitions. Unknown movement, missing/duplicate journals, partial payment, outstanding debt, changed source or open appeal blocks finality. Final receipt is allowed only after a second owner validation and the exact reconciliation proof. Existing CCR-025 COLLECTED and CCR-026 plan never imply finality.
+
+## Result/lifecycle/statistics
+
+Only an owner-validated FINAL two-entry SINGLE_ELIMINATION walkover, no played matches, yields immutable placement effects. No synthetic match/score, match win, played loss, streak increment/reset, arbitrary season points or champion metric. Two-entry final has no dependent bracket node; any dependent bracket requires a separate reviewed topology adapter. Tournament completion releases commitments through owner ports only after financial proof. The execution kernel describes these effects; it does not activate legacy projection writes or bypass missing canonical lifecycle/finality adapters.
+
+## Appeal and compensation
+
+A correction proposal references the original obligation/payments and an independently resolved appeal; maker/checker must differ from each other, the original decision-maker and affected user. Revalidation and optimistic source revision occur inside the transaction. No client-entered fine or recipient. Full additional-obligation waiver derives unpaid write-off plus paid refund, base/surplus separately. Original fee forfeiture, prize clawback and sanction/result reversal are outside this correction's authority. Refund paid amounts by new balanced journals from the original source accounts; never edit original debt, payments or journal lines. Unfunded compensation is FINANCE_ATTENTION, never a negative wallet or silent mint. Corrections must be consumed by the obligation owner before restriction clearing; a computed correction plan alone clears nothing. Previously completed financial proof becomes stale when a correction occurs and requires a separately reviewed reopening/reconciliation workflow.
+
+## Implementation and release boundary
+
+Domain planners and a transaction-scoped execution coordinator implement the protocol through explicit trusted owner ports. They are internal and are not registered as an HTTP payout route. PostgreSQL execution adapter/release wiring requires a genuine FINAL/appeal source and narrowly guarded money persistence; do not substitute an in-memory test port in AppModule. No default finality adapter is supplied. Unit positives are synthetic, not provider-backed E2E. Real PostgreSQL tests exercise actual ledger atomicity/retry/race/rollback and partial available-funds payments independently, not fabricated PUSH/PLAYER_FAULT or full notification-to-payout certification.

@@ -1,0 +1,13 @@
+# CCR-038 — Reviewed append-only head result correction
+
+Draft/local, System v2.5 §11 and §17. FINAL head results with consumed source receipts may be corrected by independent MODERATION + TOURNAMENT_OPERATIONS staff maker/checker with fresh MFA, private evidence and exact expected effective source hash. Scores are strict non-tied integers and the winner is derived from original A/B entries. Neither participants, assigned Operators nor the original result finalizer may author/check. Correction is a new revision/canonical pointer, never UPDATE of historical result/submission/facts.
+
+Routes: POST `/admin/tournaments/matches/{id}/corrections` (expected_source_hash, score_a, score_b, statement); POST `/admin/tournaments/result-corrections/{id}/approve` (empty). Explicit Idempotency-Key on both. Approval atomically binds immutable new source, changes only the exact unstarted dependent feeder when winner changes, and appends per-player reversal/replacement facts through Engagement's public port. Own statistics/streak read uses latest effective facts at original played time. Read projections show effective winner/scores plus correction revision, retaining historical storage.
+
+Only an unstarted dependent without submissions/results/check-in, issued room credentials or assigned host may have its slot replaced. Already-started/consumed or prepared-lobby descendant, wrong feeder or duplicate entry prevents all canonical changes; requires exceptional review of affected matches/lobby access rather than automatic replay or leaving secrets with a superseded host. Paid-instance correction stays financial attention until a source-bound redistribution plan can cover changed awards. BR placement correction and source-bound unplayed decisions remain separate workflows, not head scores.
+
+This slice handles free original reviewed PLAYED head sources. No walkover-to-played conversion, season points, cash transfer, arbitrary operator winner pick, historical row rewrite or implicit approval from elapsed time.
+
+Successful application writes `HEAD_RESULT_CORRECTED` to outbox in the same transaction (draft event proposal). It carries source references only, no private statement, winner or financial authority. Replay does not emit another event.
+
+Fresh finalize commands read effective reviewed winner/scores under the same instance/match lock, so they cannot report a superseded winner after a correction. Replaying an old idempotency key still returns its immutable historical command receipt; clients refetch current match/bracket after committed notifications rather than treating old receipts as latest source.

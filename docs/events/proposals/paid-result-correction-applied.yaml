@@ -1,0 +1,11 @@
+status: draft-local-producer
+source: CCR-046
+event_type: PAID_RESULT_CORRECTION_APPLIED
+event_version: 1
+aggregate_type: PAID_CORRECTION
+description: Refetch committed result/lifecycle/financial revision. Never a payment instruction or provider evidence.
+payload:
+  required: [plan_id, correction_id]
+  properties:
+    plan_id: {type: string, format: uuid}
+    correction_id: {type: string, format: uuid}

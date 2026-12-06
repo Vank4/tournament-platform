@@ -6,9 +6,99 @@ info:
 servers:
   - url: http://localhost:3000/api/v1
     description: Local development
-paths: {}
+paths:
+  /live:
+    get:
+      operationId: getApiLive
+      summary: Process liveness without dependency checks
+      security: []
+      responses:
+        '200':
+          description: Process alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessEnvelope'
+  /ready:
+    get:
+      operationId: getApiReady
+      summary: Database and migration readiness; Redis may degrade
+      security: []
+      responses:
+        '200':
+          description: Core REST ready, Redis may be degraded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessEnvelope'
+        '503':
+          description: Database or required migrations unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /health:
+    get:
+      operationId: getApiLiveness
+      summary: API liveness only, not database readiness
+      security: []
+      responses:
+        '200':
+          description: API process is responding
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, version]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  service:
+                    type: string
+                    const: api
+                  version:
+                    type: string
+        default:
+          description: Shared error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
   schemas:
+    ReadinessEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          required: [status, service]
+          properties:
+            status:
+              type: string
+              enum: [ok, unavailable]
+            service:
+              type: string
+              const: api
+            postgres:
+              type: string
+              enum: [ok, unavailable]
+            redis:
+              type: string
+              enum: [ok, degraded]
+        meta:
+          type: object
+          required: [request_id]
+          properties:
+            request_id:
+              type: string
+              format: uuid
+            correlation_id:
+              type: string
+              format: uuid
     ErrorEnvelope:
       type: object
       required: [success, error, meta]
@@ -30,6 +120,9 @@ components:
           required: [request_id]
           properties:
             request_id:
+              type: string
+              format: uuid
+            correlation_id:
               type: string
               format: uuid
 

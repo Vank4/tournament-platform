@@ -1,0 +1,315 @@
+{
+  "review_date": "2026-11-04",
+  "contract": "CCR-042",
+  "scope": "Static controller/service review, not runtime certification; HTTP quarantine is SDK metadata only",
+  "operations": [
+    {
+      "operation": "POST /admin/leaderboards",
+      "controller": "apps/api/src/modules/engagement/presentation/leaderboard.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "CCR044: parent season locked, definition changes restricted to DRAFT/SCHEDULED; strict DTO/idempotency/source publication review remains.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/leaderboards/{leaderboardId}/rebuild",
+      "controller": "apps/api/src/modules/engagement/presentation/leaderboard.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "CCR044: parent season locked before definition; frozen/finalized rebuild rejected by service and SQL. Canonical source projection/tie ordering/idempotency remain.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /leaderboards/{leaderboardId}",
+      "controller": "apps/api/src/modules/engagement/presentation/leaderboard.controller.ts",
+      "authority": "public",
+      "findings": "UUID and exact limit 1–100 fixed CCR042; publication/frozen-source and field allowlist pending",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /leaderboards/{leaderboardId}/me",
+      "controller": "apps/api/src/modules/engagement/presentation/leaderboard.controller.ts",
+      "authority": "session owner",
+      "findings": "UUID/strict query; subject_type scope; ranking source review",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/seasons",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "strict finite dates, policy snapshot and idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/seasons/{seasonId}/activate",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "CCR044: direct draft/terminal reactivation rejected; SCHEDULED requires missing approved scope/reward snapshot and remains source-gated. Existing ACTIVE replay is historical only.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/seasons/{seasonId}/close",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "strict input, source-bound closure and idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/seasons/{seasonId}/freeze",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "CCR044: CLOSING required; snapshot UPDATE/DELETE blocked in SQL. Canonical pending-outcome/reconciliation producer still required for season finality.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/seasons/{seasonId}/finalize",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "SEASON_MANAGEMENT + MFA",
+      "findings": "CCR044: source-gated before business SQL until canonical seasonal result/moderation/financial reconciliation exists.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /seasons/active",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "public",
+      "findings": "explicit public field allowlist and publication semantics; strict query",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /seasons/{seasonId}",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "public",
+      "findings": "draft visibility, UUID and public allowlist",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /seasons/{seasonId}/stats/me",
+      "controller": "apps/api/src/modules/engagement/presentation/season.controller.ts",
+      "authority": "session owner",
+      "findings": "bounded modes; canonical seasonal source reconciliation; strict UUID/query",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /moderation/reports",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "session reporter",
+      "findings": "strict bounded details/evidence URLs, target binding, idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/moderation/cases",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "MODERATION + MFA",
+      "findings": "case subject/report binding; assignment authorization; idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/moderation/violations",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "MODERATION + MFA",
+      "findings": "case subject binding; evidence authority; idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /moderation/appeals",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "session sanction owner",
+      "findings": "strict evidence bounds, immutable audit history and idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/moderation/appeals/{appealId}/resolve",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "MODERATION + MFA; serious sanction reviewer isolation",
+      "findings": "CCR044: account-ban/suspension REVOKED cannot restore Identity blindly; source-gated before appeal/sanction writes. Identity-owned restoration with other-sanction and provenance checks remains required.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /admin/moderation/reports",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "MODERATION + MFA",
+      "findings": "unbounded private report/evidence listing; metadata triage and scoped evidence pages required",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /moderation/my-sanctions",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "session owner",
+      "findings": "unbounded rows/private notes; field allowlist and pagination",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/moderation/sanctions/{sanctionId}/approve-ban",
+      "controller": "apps/api/src/modules/moderation/presentation/moderation.controller.ts",
+      "authority": "MODERATION + MFA; independent issuer check",
+      "findings": "serialized identity eligibility, full sanctions scope and idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /events/active",
+      "controller": "apps/api/src/modules/engagement/presentation/event-engine.controller.ts",
+      "authority": "session",
+      "findings": "unbounded campaign/objective/reward rows; explicit public projection needed",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /events/{campaignId}/progress",
+      "controller": "apps/api/src/modules/engagement/presentation/event-engine.controller.ts",
+      "authority": "session owner progress",
+      "findings": "campaign existence lacks publication visibility filter; nested cardinality bounds",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /operators/{operatorId}/reviews",
+      "controller": "apps/api/src/modules/operation/presentation/operator-review.controller.ts",
+      "authority": "public published reviews",
+      "findings": "UUID/unknown query and overflow >100 fixed CCR042; cursor pagination and text moderation review pending",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /operators/{operatorId}/reputation",
+      "controller": "apps/api/src/modules/operation/presentation/operator-review.controller.ts",
+      "authority": "public",
+      "findings": "UUID/unknown query fixed CCR042; snapshot allowlist; legacy tier is not qualification authority",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /tournaments/instances/{instanceId}/operator-review",
+      "controller": "apps/api/src/modules/operation/presentation/operator-review.controller.ts",
+      "authority": "session completed-instance roster member; no self review",
+      "findings": "strict rating integer, idempotency; reviewed reliability policy and public text moderation",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /users/me/prestige",
+      "controller": "apps/api/src/modules/engagement/presentation/seasonal-reward.controller.ts",
+      "authority": "session owner",
+      "findings": "unbounded grant rows; field allowlist and canonical entitlement source",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /users/{userId}/prestige",
+      "controller": "apps/api/src/modules/engagement/presentation/seasonal-reward.controller.ts",
+      "authority": "session requesting another user",
+      "findings": "target UUID; privacy preference composition through public profile owner; raw grant metadata",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/tournaments/instances/{instanceId}/capture-revenue",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "FINANCE + TOURNAMENT_OPERATIONS + MFA, always gated",
+      "findings": "legacy cash implementation removed CCR042; FINANCIAL_FINALITY_REQUIRED before business SQL",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/tournaments/instances/{instanceId}/finalize-settlement",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "FINANCE + TOURNAMENT_OPERATIONS + MFA, always gated",
+      "findings": "legacy cash implementation removed CCR042; FINANCIAL_FINALITY_REQUIRED before business SQL",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /tournaments/instances/{instanceId}/settlement-summary",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "FINANCE + TOURNAMENT_OPERATIONS + MFA",
+      "findings": "session-only recipient exposure fixed CCR042; legacy arithmetic is not ledger finality; bounded allowlisted summary pending",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /admin/tournaments/instances/{instanceId}/reconcile-fund",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "FINANCE + TOURNAMENT_OPERATIONS + MFA",
+      "findings": "session-only authorization fixed CCR042; arithmetic check is not source/journal reconciliation",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /tournaments/entries/{entryId}/check-in",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "session roster membership",
+      "findings": "legacy team attendance semantics and server deadline; idempotency; prefer reviewed individual attendance",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/tournaments/instances/{instanceId}/finalize-check-in",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "TOURNAMENT_OPERATIONS + MFA; canonical reviewed path blocked",
+      "findings": "CCR044: disabled before business SQL for both staff/system; no auto-DQ or generated bracket from missing check-in. Reviewed individual workflow remains required.",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /tournaments/matches/{matchId}/ready",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "session match roster",
+      "findings": "readiness must not imply verified attendance/start; current policy/deadline and idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "GET /tournaments/matches/{matchId}/room",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "active host OR roster OR eligible Operator lobby scope",
+      "findings": "sensitive credentials; verified-active/current host lifecycle; UUID/strict query and access audit",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "PATCH /tournaments/matches/{matchId}/room",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "active host OR eligible Operator; no inline host reassignment",
+      "findings": "strict credential body/size, instance-first locking versus corrections; idempotency and secret-free audit",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /tournaments/matches/{matchId}/dispute",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "session match roster within provisional window",
+      "findings": "original server deadline must be non-null; strict evidence bounds; instance-first lock/idempotency",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    },
+    {
+      "operation": "POST /admin/tournaments/matches/{matchId}/resolve-dispute",
+      "controller": "apps/api/src/modules/tournament/presentation/tournament-registration.controller.ts",
+      "authority": "TOURNAMENT_OPERATIONS + MFA, always gated",
+      "findings": "CANONICAL_SOURCE_REQUIRED; direct winner shortcut remains disabled",
+      "disposition": "QUARANTINED",
+      "sdk_ready": false
+    }
+  ],
+  "follow_up_contracts": [
+    "CCR-044",
+    "CCR-045"
+  ]
+}

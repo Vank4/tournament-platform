@@ -1,0 +1,12 @@
+{
+  "name": "tournament-multi-agent",
+  "displayName": "Tournament Platform Multi-Agent System",
+  "version": "1.0.0",
+  "description": "Multi-agent workflow system for TournamentPlatform with Planner-Agent, Coder-Agent, and Reviewer-Agent automating spec-to-code task execution and review via TASKS.md.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run Planner-Agent to analyze TournamentPlatform specs and populate TASKS.md",
+    "Run the automated Planner -> Coder -> Reviewer workflow on TASKS.md",
+    "Review all WAITING_REVIEW tasks in TASKS.md with Reviewer-Agent"
+  ]
+}
